@@ -385,11 +385,20 @@ html(ui.about(news["source"].value_counts().head(12).index.tolist() if len(news)
 st.write("")
 
 # Executivos veem só a Visão do dia; Histórico, Coleta e logs e Configuração são da visão de administrador.
+# A aba Minas Gerais aparece para todos; o link ?aba=minas abre o painel direto nela.
+MG_TAB = "Minas Gerais"
+_mg_default = MG_TAB if str(st.query_params.get("aba", "")).lower() == "minas" else None
 if is_admin:
-    tab_day, tab_hist, tab_leads, tab_run, tab_cfg = st.tabs(
-        ["Visão do dia", "Histórico", "Leads enviados", "Coleta e logs", "Configuração"])
+    tab_day, tab_hist, tab_leads, tab_run, tab_cfg, tab_mg = st.tabs(
+        ["Visão do dia", "Histórico", "Leads enviados", "Coleta e logs", "Configuração", MG_TAB], default=_mg_default)
 else:
-    tab_day = st.container()
+    tab_day, tab_mg = st.tabs(["Visão do dia", MG_TAB], default=_mg_default)
+
+with tab_mg:
+    import streamlit.components.v1 as components
+
+    from radar import minas
+    components.html(minas.page(), height=minas.HEIGHT, scrolling=False)
 
 # ------------------------------------------------------------------ visão do dia
 with tab_day:
