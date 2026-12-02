@@ -57,8 +57,95 @@ VIDEO = Path(__file__).resolve().parent / "minas_3d.html"  # animação 3D didá
 VIDEO_HEIGHT = 540
 
 
-def video_page() -> str:
-    return VIDEO.read_text(encoding="utf-8")
+# Cenário de cada oportunidade na animação: tipo de planta, carga do guindaste principal e do apoio.
+# cenario: usina (parada em planta em operação) · planta (montagem) · gasometro · mina
+CENARIOS = {
+    "Metso @ Gerdau": dict(cenario="usina", carga="moinho", carga_apoio="placa",
+                           peca="as peças do moinho para a manutenção da Metso"),
+    "CSN Mineração": dict(cenario="planta", carga="tanque", carga_apoio="viga",
+                          peca="filtros e tanques da nova planta de beneficiamento"),
+    "Gerdau": dict(cenario="usina", carga="porta", carga_apoio="placa",
+                   peca="portas e equipamentos dos fornos e coquerias"),
+    "Vallourec": dict(cenario="usina", carga="rolo", carga_apoio="placa", tubos=True, chamines=2,
+                      cores={"galpao": "#7d8a94", "telhado": "#4f5c66"},
+                      peca="cilindros e equipamentos da laminação de tubos"),
+    "Samarco": dict(cenario="planta", carga="tanque", carga_apoio="viga",
+                    peca="equipamentos do concentrador e da nova filtragem"),
+    "Vale": dict(cenario="planta", carga="tanque", carga_apoio="viga",
+                 peca="filtros de rejeito da nova usina"),
+    "Usiminas": dict(cenario="gasometro", carga="anel", carga_apoio="placa",
+                     peca="os anéis de chapa do novo gasômetro, em altura"),
+    "Anglo American": dict(cenario="planta", carga="coluna", carga_apoio="viga",
+                           peca="colunas de flotação e equipamentos da filtragem"),
+    "CBMM": dict(cenario="planta", carga="modulo", carga_apoio="viga",
+                 cores={"estrutura": "#5a6f7f", "galpao": "#2f6f8f"},
+                 peca="módulos e equipamentos da expansão da planta"),
+    "St George Mining": dict(cenario="mina", carga="modulo", carga_apoio="placa",
+                             peca="módulos da planta de beneficiamento na mina"),
+    "EuroChem": dict(cenario="usina", carga="modulo", carga_apoio="placa", silos=True, chamines=1,
+                     cores={"galpao": "#b7a98c", "telhado": "#7d705a"},
+                     peca="equipamentos da planta de fertilizantes na parada"),
+    "Sigma Lithium": dict(cenario="planta", carga="modulo", carga_apoio="viga",
+                          cores={"estrutura": "#8aa1ad", "galpao": "#e4e1d8"},
+                          peca="módulos da segunda planta de lítio"),
+}
+TIPO_INFO = {"Parada": "<b>Parada:</b> manutenção programada de uma planta em operação. Serviço curto e intenso, com data marcada.",
+             "Obra": "<b>Obra:</b> implantação ou expansão de planta. O guindaste fica meses na montagem."}
+
+
+def _guindastes(gs: str) -> tuple[dict, dict, list[str]]:
+    """Principal e apoio a partir da frota sugerida ("GT272 Manitowoc M250 ou GT300 GMK6300 (…) · GT130 …")."""
+    itens = [i.strip() for i in (gs or "").split("·") if i.strip()]
+    nomes = [re.sub(r"\s*\(.*", "", i).split(" ou ")[0].strip() for i in itens]
+    gts = [n for n in nomes if re.match(r"GT\d+", n)]
+    gds = [n for n in nomes if re.match(r"GD\d+", n)]
+
+    def crane(nome: str | None, apoio: bool) -> dict:
+        if not nome:  # sem segundo GT: o munck faz o apoio
+            nome = gds[0] if gds else "GD48 munck"
+            return {"rotulo": f"{nome.split()[0]} munck", "t": 30, "lanca": 7, "crawler": False, "cor": "#2f8f84"}
+        t = int(re.match(r"G[TD](\d+)", nome).group(1))
+        crawler = bool(re.search(r"Manitowoc M250|Kobelco", nome))
+        return {"rotulo": f"{nome.split()[0]} · Cordeiro", "t": t, "lanca": round(9 + t / 22 if not crawler else 24 + t / 25, 1),
+                "crawler": crawler, "cor": "#e8a91f" if not apoio else "#f0b93a"}
+    return crane(gts[0] if gts else "GT100", False), crane(gts[1] if len(gts) > 1 else None, True), nomes
+
+
+def _curto(texto: str, n: int = 150) -> str:
+    texto = re.sub(r"\s+", " ", texto or "").strip()
+    return texto if len(texto) <= n else texto[: n - 1].rsplit(" ", 1)[0] + "…"
+
+
+def story(o: dict) -> dict:
+    """Roteiro da animação 3D de uma oportunidade (o)."""
+    from html import escape
+    cfg = CENARIOS.get(o["e"]) or dict(cenario="usina" if o.get("t") == "Parada" else "planta",
+                                       carga="modulo", carga_apoio="viga", peca="equipamentos da planta")
+    principal, apoio, nomes = _guindastes(o.get("gs") or "")
+    p_nome, a_nome = principal["rotulo"].split(" · ")[0], apoio["rotulo"].split(" · ")[0]
+    dist = f"~2.500 km até Ouro Branco + ~{o['km']} km" if o.get("km") else "~2.500 km de estrada"
+    janela = o.get("janela") or "janela 2027 a definir"
+    cenas = [
+        {"legenda": f"{p_nome} da Cordeiro sai do Pecém (CE) para {o['c']} (MG): {dist}",
+         "info": "<b>Mobilização:</b> " + escape(", ".join(nomes) or "guindaste e munck")
+                 + ". O frete de ida e volta é o maior custo da operação."},
+        {"legenda": _curto(f"O {p_nome} iça {cfg['peca']}"),
+         "info": f"<b>{escape(o['e'])}:</b> {escape(_curto(o['p'], 90))}<br>" + TIPO_INFO.get(o.get("t"), "")
+                 + "<br><b>Demanda:</b> " + escape(_curto(o.get("eq"), 140))},
+        {"legenda": f"O {a_nome} dá apoio: peças menores, estruturas e materiais, enquanto o principal segue na frente pesada",
+         "info": "<b>Frota sugerida (Pecém):</b> " + escape(_curto(o.get("gs"), 220))
+                 + "<br><i>Estimativa a confirmar com o plano de içamento.</i>"},
+        {"legenda": f"Janela: {janela}", "info": "<b>Situação:</b> " + escape(_curto(o.get("st"), 230))},
+        {"legenda": _curto(f"Quem acionar: {o.get('q')}", 140),
+         "info": f"<b>Lead {escape(o['im'])}</b>: use “Enviar para o Bitrix” no card da oportunidade."},
+    ]
+    return {**{k: v for k, v in cfg.items() if k != "peca"}, "empresa": o["e"], "principal": principal, "apoio": apoio,
+            "placa": [o["e"].upper()[:26], _curto(f"{o['c']} · {o['p']}", 34)], "cenas": cenas}
+
+
+def video_page(o: dict) -> str:
+    data = json.dumps(story(o), ensure_ascii=False).replace("</", "<\\/")
+    return VIDEO.read_text(encoding="utf-8").replace("__STORY__", data)
 
 
 def page(part: str) -> str:

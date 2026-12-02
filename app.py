@@ -10,7 +10,7 @@ from datetime import date, timedelta
 import pandas as pd
 import streamlit as st
 
-from radar import auth, cnpj, config, crm, db, dossier, export, images, score, ui
+from radar import auth, cnpj, config, crm, db, dossier, export, images, minas, score, ui
 from radar.collector import add_from_url, run_collection, set_nota_manual, set_sem_relacao
 from radar.classify import CATEGORIES, has_relation
 
@@ -216,6 +216,14 @@ def render_mg_ops(ops: list[dict]) -> None:
     emp = st.pills("Empresa", [o["e"] for o in ops], key="mg_emp",
                    help="Clique numa empresa (aqui, na linha do tempo ou no radar) para ver só ela. "
                         "Clique de novo para ver todas.")
+    # Animação 3D da demanda: a da empresa escolhida (ou a escolhida na lista, quando nenhuma está marcada)
+    alvo = emp or st.selectbox("Animação 3D: escolha a oportunidade", [o["e"] for o in ops], key="mg_video")
+    o_v = next(o for o in ops if o["e"] == alvo)
+    html(f'<h3 style="margin:14px 0 2px;font-size:20px">Como seria a demanda: {escape(alvo)} (animação 3D)</h3>'
+         '<p style="color:#51615c;margin:0 0 8px;font-size:14px">Do Pecém até a obra: guindaste sugerido, o içamento, '
+         'o apoio, a janela e quem acionar. Use ❚❚ para pausar e clique na barra para avançar.</p>')
+    import streamlit.components.v1 as components
+    components.html(minas.video_page(o_v), height=minas.VIDEO_HEIGHT, scrolling=False)
     if emp:
         shown = [o for o in ops if o["e"] == emp]
     else:
@@ -488,12 +496,7 @@ else:
 with tab_mg:
     import streamlit.components.v1 as components
 
-    from radar import minas
     components.html(minas.page("topo"), height=minas.HEIGHT["topo"], scrolling=False)
-    html('<h2 style="margin:22px 0 4px;font-size:clamp(22px,2.8vw,30px)">Como funciona a demanda (animação 3D)</h2>'
-         '<p style="color:#51615c;margin:0 0 10px;max-width:75ch;font-size:15px">Do Pecém à parada da Metso e às obras '
-         'seguintes em Minas: por que vale levar o guindaste. Use ❚❚ para pausar e clique na barra para avançar.</p>')
-    components.html(minas.video_page(), height=minas.VIDEO_HEIGHT, scrolling=False)
     render_mg_ops(minas.load_ops())
     components.html(minas.page("base"), height=minas.HEIGHT["base"], scrolling=False)
 
