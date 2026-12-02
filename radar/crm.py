@@ -155,6 +155,40 @@ def send_obra_lead(o: dict, user: dict) -> dict:
     return _create_lead(fields, user, {"obra_cod": o.get("cod")}, title)
 
 
+def build_mg_body(o: dict) -> str:
+    """Corpo do lead de uma oportunidade da aba Minas Gerais (campos de minas.load_ops)."""
+    def line(label, value):
+        return f"<b>{escape(label)}:</b> {escape(str(value))}<br>" if value else ""
+
+    fontes = "".join(f'• <a href="{escape(u)}">{escape(n)}</a><br>' for n, u in o.get("src") or [])
+    return (
+        "<b>Radar Cordeiro · Minas Gerais</b><br>"
+        f"<b>Lead IM:</b> {escape(o['im'])}<br><br>"
+        + line("Empresa", o.get("e"))
+        + line("Projeto", o.get("p"))
+        + line("Local", f"{o.get('c')} / MG · {o.get('distancia')} · polo {o.get('polo')}")
+        + line("Tipo", o.get("t"))
+        + line("Prioridade", o.get("prioridade"))
+        + line("Situação", o.get("st"))
+        + line("Demanda de guindaste/área", o.get("eq"))
+        + line("Quem acionar", o.get("q"))
+        + line("Janela 2027", o.get("janela"))
+        + (f"<br><b>Fontes:</b><br>{fontes}" if fontes else "")
+    )
+
+
+def send_mg_lead(o: dict, user: dict, empresa: dict | None = None) -> dict:
+    """Cria o lead de uma oportunidade de Minas Gerais (registrada em crm_leads.obra_cod = código IM-MG-…)."""
+    title = f"{o.get('e')} — {o.get('p')} ({o.get('c')}/MG)"
+    fields = {
+        "TITLE": f"[{o['im']}] {title}"[:255],
+        "COMMENTS": build_mg_body(o) + (cnpj.bloco_lead(empresa) if empresa else ""),
+        "ASSIGNED_BY_ID": int(user["id"]),
+        "SOURCE_DESCRIPTION": f"Radar Cordeiro · Minas Gerais {o['im']}"[:255],
+    }
+    return _create_lead(fields, user, {"obra_cod": o["im"]}, title)
+
+
 def lead_url(lead_id) -> str | None:
     """Link do lead na interface do Bitrix (mesmo domínio do webhook, sem o token)."""
     url = config.bitrix_webhook_url()

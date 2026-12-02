@@ -76,6 +76,11 @@ def load_sent() -> dict:
 
 
 @st.cache_data(ttl=30, show_spinner=False)
+def load_sent_mg() -> dict:
+    return crm.sent_by_obra()  # oportunidades de Minas: obra_cod = código IM-MG-…
+
+
+@st.cache_data(ttl=30, show_spinner=False)
 def load_leads() -> pd.DataFrame:
     return db.read_sql("SELECT * FROM crm_leads ORDER BY sent_at DESC")
 
@@ -90,6 +95,7 @@ def refresh() -> None:
     load_runs.clear()
     load_accounts.clear()
     load_sent.clear()
+    load_sent_mg.clear()
     load_leads.clear()
 
 
@@ -125,8 +131,9 @@ def company_lookup(key: str) -> dict | None:
     return res if st.checkbox("Incluir os dados da empresa no lead", value=True, key=f"{key}_cnpj_inc") else None
 
 
-def crm_button(r: dict, key: str, sent: dict | None) -> None:
-    """Botão do card: escolher o usuário do Bitrix, confirmar e criar o lead (crm.lead.add)."""
+def crm_button(r: dict, key: str, sent: dict | None, send=None) -> None:
+    """Botão do card: escolher o usuário do Bitrix, confirmar e criar o lead (crm.lead.add).
+    send(user, empresa): envio próprio (oportunidades de Minas); sem ele, envia a notícia r."""
     label = f"✓ Enviado ao Bitrix · {sent['assigned_name']}" if sent else "Enviar para o Bitrix"
     with st.popover(label, width="stretch"):
         if sent:
@@ -141,11 +148,12 @@ def crm_button(r: dict, key: str, sent: dict | None) -> None:
         empresa = company_lookup(key)
         if st.button("Confirmar envio", type="primary", disabled=user is None, key=f"{key}_send", width="stretch"):
             with st.spinner("Enviando ao Bitrix…"):
-                res = crm.send_lead(r, r["ficha"], user, empresa=empresa)
+                res = send(user, empresa) if send else crm.send_lead(r, r["ficha"], user, empresa=empresa)
             if res["ok"]:
                 # Recarrega a página para o card já mostrar o ID do lead e o responsável.
                 st.session_state["crm_flash"] = f"✅ {res['message']}"
                 load_sent.clear()
+                load_sent_mg.clear()
                 load_leads.clear()
                 st.rerun()
             else:
@@ -169,6 +177,60 @@ def render_cards(df: pd.DataFrame, new_day: str | None = None, limit: int | None
                 if auth.is_admin():
                     nota_control(r, f"{key}_nota_{r['id']}")
                     relation_button(r, f"{key}_rel_{r['id']}")
+
+
+MG_FILTERS = {"Todas": lambda o: True, "Prioridade alta": lambda o: o.get("pr") == 1,
+              "Até 150 km": lambda o: (o.get("km") or 0) <= 150, "Obras": lambda o: o.get("t") == "Obra",
+              "Paradas": lambda o: o.get("t") == "Parada"}
+MG_TAG = {1: ("#f7e6cf", "#a1441f"), 2: ("#e0ecea", "#1f5f5a"), 3: ("#e2e8e5", "#51615c")}
+
+
+def render_mg_ops(ops: list[dict]) -> None:
+    """Oportunidades de Minas Gerais como cards do painel, com o botão "Enviar para o Bitrix"."""
+    from html import escape
+
+    html('<div style="margin:22px 0 4px"><h2 style="margin:0 0 6px;font-size:clamp(22px,2.8vw,30px)">'
+         'Oportunidades para o Cristiano acionar</h2><p style="color:#51615c;margin:0;max-width:75ch;font-size:15px">'
+         'Mineradoras e siderúrgicas de MG com obra, expansão ou parada em 2027. Distâncias rodoviárias aproximadas '
+         'a partir de Ouro Branco. Use “Enviar para o Bitrix” para criar o lead.</p></div>')
+    flt = st.segmented_control("Filtrar oportunidades", list(MG_FILTERS), default="Todas", key="mg_filter",
+                               label_visibility="collapsed") or "Todas"
+    shown = [o for o in ops if MG_FILTERS[flt](o)]
+    if not shown:
+        st.caption("Nenhuma oportunidade neste filtro.")
+        return
+    sent = load_sent_mg()
+    for start in range(0, len(shown), CARDS_PER_ROW):
+        cols = st.columns(CARDS_PER_ROW, gap="small")
+        for col, o in zip(cols, shown[start:start + CARDS_PER_ROW]):
+            bg, fg = MG_TAG.get(o.get("pr"), MG_TAG[3])
+            tag = ('<span style="font-size:12.5px;padding:3px 9px;border-radius:6px;background:{};color:{};'
+                   'font-weight:{}">{}</span>')
+            row = lambda label, value: (f'<dt style="color:#51615c">{label}</dt><dd style="margin:0">{escape(value)}</dd>'
+                                        if value else "")
+            fontes = " · ".join(f'<a href="{escape(u)}" target="_blank" rel="noopener" style="color:#1f5f5a">'
+                                f'{escape(n)} ↗</a>' for n, u in o.get("src") or [])
+            s = sent.get(o["im"])
+            with col, st.container(border=True):
+                html(
+                    '<div style="display:flex;flex-wrap:wrap;gap:6px">'
+                    + tag.format(bg, fg, 600, escape(o["prioridade"]))
+                    + tag.format("#e2e8e5", "#51615c", 400, escape(o.get("t") or ""))
+                    + tag.format("#e2e8e5", "#51615c", 400, escape(o.get("polo") or ""))
+                    + f'</div><div style="font-size:12px;color:#51615c;margin-top:8px">LEAD IM '
+                    f'<code style="background:#f7e6cf;color:#16211f;padding:2px 6px;border-radius:5px">{escape(o["im"])}</code></div>'
+                    f'<h3 style="margin:6px 0 2px;font-size:17px;line-height:1.25">{escape(o["e"])}</h3>'
+                    f'<div style="font-size:13.5px;color:#51615c">{escape(o.get("p") or "")} · {escape(o.get("c") or "")} · '
+                    f'{escape(o["distancia"])}</div>'
+                    '<dl style="margin:10px 0 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;'
+                    'font-size:13.5px">'
+                    + row("Situação", o.get("st")) + row("Demanda", o.get("eq")) + row("Quem acionar", o.get("q"))
+                    + row("Janela 2027", o.get("janela")) + "</dl>"
+                    + (f'<p style="margin:10px 0 0;font-size:13px">{fontes}</p>' if fontes else "")
+                    + (ui.crm_block(s, crm.lead_url(s["lead_id"])) if s else "")
+                )
+                crm_button({"title": f"[{o['im']}] {o['e']} — {o.get('p')}"}, f"mg_crm_{o['im']}", s,
+                           send=lambda user, empresa, o=o: crm.send_mg_lead(o, user, empresa=empresa))
 
 
 def nota_control(r: dict, key: str) -> None:
@@ -398,7 +460,9 @@ with tab_mg:
     import streamlit.components.v1 as components
 
     from radar import minas
-    components.html(minas.page(), height=minas.HEIGHT, scrolling=False)
+    components.html(minas.page("topo"), height=minas.HEIGHT["topo"], scrolling=False)
+    render_mg_ops(minas.load_ops())
+    components.html(minas.page("base"), height=minas.HEIGHT["base"], scrolling=False)
 
 # ------------------------------------------------------------------ visão do dia
 with tab_day:
@@ -581,7 +645,9 @@ with tab_leads:
         ok = sel[sel["status"] == "ok"]
         info = all_news.set_index("id")[["title", "lead_im", "nota", "faixa", "potential", "ufs", "source"]]
         ok = ok.join(info, on="news_id")
-        ok["title"] = ok["title"].fillna("Mapa de Obras · " + ok["obra_cod"].fillna("").astype(str))
+        cod = ok["obra_cod"].fillna("").astype(str)
+        ok["title"] = ok["title"].fillna(cod.map(lambda c: ("Minas Gerais · " if c.startswith("IM-MG-")
+                                                            else "Mapa de Obras · ") + c))
         ok["lead_im"] = ok["lead_im"].fillna(ok["obra_cod"])
         ok["bitrix"] = ok["lead_id"].map(crm.lead_url)
         label = f"{start:%d/%m/%Y} a {end:%d/%m/%Y}"
