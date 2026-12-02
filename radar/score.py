@@ -98,7 +98,7 @@ def _region(ufs: list[str], cfg: dict) -> tuple[float, str]:
     if any(u in prio for u in ufs):
         return 1.0, "/".join(u for u in ufs if u in prio)
     if any(u in area for u in ufs):
-        return 0.6, "Nordeste"
+        return 0.6, "/".join(u for u in ufs if u in area and u != "NE") or "Nordeste"
     if not ufs or ufs == ["BR"]:
         return 0.2, "Nacional"
     return 0.1, "Fora da área"

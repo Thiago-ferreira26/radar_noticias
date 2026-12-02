@@ -63,7 +63,7 @@ DEFAULTS = {
     "firecrawl": {"ativo": True, "limite_diario": 10, "resultados_por_busca": 10, "periodo": "w"},
     "classificacao": {
         "ufs_prioritarias": ["CE", "PA"],
-        "ufs_atuacao": ["MA", "PI", "RN", "PB", "PE", "AL", "SE", "BA"],
+        "ufs_atuacao": ["MA", "PI", "RN", "PB", "PE", "AL", "SE", "BA", "MG"],
         "porte_relevante_milhoes": 100,
     },
     "excluir_se_contiver": [],

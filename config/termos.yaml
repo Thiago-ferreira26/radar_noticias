@@ -46,7 +46,7 @@ nota:
   pesos: {demanda: 2.5, fase: 2.5, regiao: 1.5, contato: 1.5, porte: 1.0, prazo: 1.0}
 classificacao:
   ufs_prioritarias: [CE, PA]
-  ufs_atuacao: [MA, PI, RN, PB, PE, AL, SE, BA]
+  ufs_atuacao: [MA, PI, RN, PB, PE, AL, SE, BA, MG]  # MG: aba Minas Gerais (Metso em Ouro Branco e obras de 2027)
   porte_relevante_milhoes: 100
 # Notícias com estas palavras (inteiras) ficam fora do Radar: na coleta nem entram; as já gravadas ficam ocultas.
 excluir_se_contiver:
