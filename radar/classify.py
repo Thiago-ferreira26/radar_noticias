@@ -230,6 +230,10 @@ CITY_UF = {
     "porto trombetas": "PA", "trombetas": "PA", "carajas": "PA", "alunorte": "PA", "albras": "PA",
     "maraba": "PA", "itaituba": "PA", "caetite": "BA", "lagoa real": "BA", "itabira": "MG", "congonhas": "MG",
     "cariri": "CE", "metrofor": "CE", "crato": "CE", "barbalha": "CE",
+    # Minas Gerais (aba Minas Gerais)
+    "ouro branco": "MG", "ipatinga": "MG", "jeceaba": "MG", "itabirito": "MG", "barao de cocais": "MG",
+    "conceicao do mato dentro": "MG", "araxa": "MG", "serra do salitre": "MG", "aracuai": "MG",
+    "miguel burnier": "MG", "casa de pedra": "MG",
     # "Porto + nome" é cidade, não porto (ver PLACE_PORTO_RE)
     "porto velho": "RO", "porto alegre": "RS", "porto seguro": "BA", "porto de galinhas": "PE",
 }

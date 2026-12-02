@@ -183,19 +183,45 @@ MG_FILTERS = {"Todas": lambda o: True, "Prioridade alta": lambda o: o.get("pr") 
               "Até 150 km": lambda o: (o.get("km") or 0) <= 150, "Obras": lambda o: o.get("t") == "Obra",
               "Paradas": lambda o: o.get("t") == "Parada"}
 MG_TAG = {1: ("#f7e6cf", "#a1441f"), 2: ("#e0ecea", "#1f5f5a"), 3: ("#e2e8e5", "#51615c")}
+MG_TIPO = {"Obra": "Obra: implantação ou expansão de planta; o guindaste fica meses na montagem.",
+           "Parada": "Parada: manutenção programada de uma planta em operação; serviço curto e intenso, com data marcada."}
+MG_POLO = {"Quadrilátero Sul": "parte sul do Quadrilátero Ferrífero (Ouro Branco, Congonhas, Jeceaba, Ouro Preto), "
+                               "a até ~40 km de Ouro Branco",
+           "Quadrilátero": "Quadrilátero Ferrífero, a principal região de minério de ferro de MG (Mariana, Itabira, "
+                           "Barão de Cocais)",
+           "Vale do Aço": "região siderúrgica de Ipatinga, Timóteo e Coronel Fabriciano",
+           "Médio Espinhaço": "região de Conceição do Mato Dentro (minério do Minas-Rio)",
+           "Alto Paranaíba": "região de Araxá e Serra do Salitre (nióbio, fosfato e fertilizantes)",
+           "Vale do Jequitinhonha": "nordeste de MG, região do lítio (Itinga e Araçuaí)"}
 
 
 def render_mg_ops(ops: list[dict]) -> None:
     """Oportunidades de Minas Gerais como cards do painel, com o botão "Enviar para o Bitrix"."""
     from html import escape
 
-    html('<div style="margin:22px 0 4px"><h2 style="margin:0 0 6px;font-size:clamp(22px,2.8vw,30px)">'
-         'Oportunidades para o Cristiano acionar</h2><p style="color:#51615c;margin:0;max-width:75ch;font-size:15px">'
+    html('<div id="mg-ops-anchor" style="margin:22px 0 4px"><h2 style="margin:0 0 6px;font-size:clamp(22px,2.8vw,30px)">'
+         'Oportunidades para acionar</h2><p style="color:#51615c;margin:0;max-width:75ch;font-size:15px">'
          'Mineradoras e siderúrgicas de MG com obra, expansão ou parada em 2027. Distâncias rodoviárias aproximadas '
          'a partir de Ouro Branco. Use “Enviar para o Bitrix” para criar o lead.</p></div>')
-    flt = st.segmented_control("Filtrar oportunidades", list(MG_FILTERS), default="Todas", key="mg_filter",
-                               label_visibility="collapsed") or "Todas"
-    shown = [o for o in ops if MG_FILTERS[flt](o)]
+    with st.expander("O que significam as etiquetas dos cards (prioridade, tipo e polo)?"):
+        st.markdown(
+            "- **Prioridade:** *alta* = obra ou parada perto de Ouro Branco e com janela em 2027 (acionar já); "
+            "*média* = boa chance, mas falta confirmar a janela ou fica mais longe; *acompanhar* = longe ou ainda sem data.\n"
+            + "".join(f"- **{t}** — {d.split(': ', 1)[1]}\n" for t, d in MG_TIPO.items())
+            + "- **Polo** = região de Minas onde fica a oportunidade:\n"
+            + "".join(f"    - *{p}*: {d}\n" for p, d in MG_POLO.items())
+            + "- **Frota sugerida (Pecém):** estimativa preliminar a partir da frota do Pecém e do tipo de serviço; "
+              "confirmar com o plano de içamento (pesos, raios e acesso) antes da proposta.")
+    # Empresa: escolhida aqui ou com um clique na linha do tempo / no radar (o iframe aciona este filtro)
+    emp = st.pills("Empresa", [o["e"] for o in ops], key="mg_emp",
+                   help="Clique numa empresa (aqui, na linha do tempo ou no radar) para ver só ela. "
+                        "Clique de novo para ver todas.")
+    if emp:
+        shown = [o for o in ops if o["e"] == emp]
+    else:
+        flt = st.segmented_control("Filtrar oportunidades", list(MG_FILTERS), default="Todas", key="mg_filter",
+                                   label_visibility="collapsed") or "Todas"
+        shown = [o for o in ops if MG_FILTERS[flt](o)]
     if not shown:
         st.caption("Nenhuma oportunidade neste filtro.")
         return
@@ -204,8 +230,8 @@ def render_mg_ops(ops: list[dict]) -> None:
         cols = st.columns(CARDS_PER_ROW, gap="small")
         for col, o in zip(cols, shown[start:start + CARDS_PER_ROW]):
             bg, fg = MG_TAG.get(o.get("pr"), MG_TAG[3])
-            tag = ('<span style="font-size:12.5px;padding:3px 9px;border-radius:6px;background:{};color:{};'
-                   'font-weight:{}">{}</span>')
+            tag = ('<span title="{4}" style="font-size:12.5px;padding:3px 9px;border-radius:6px;background:{0};'
+                   'color:{1};font-weight:{2};cursor:help">{3}</span>')
             row = lambda label, value: (f'<dt style="color:#51615c">{label}</dt><dd style="margin:0">{escape(value)}</dd>'
                                         if value else "")
             fontes = " · ".join(f'<a href="{escape(u)}" target="_blank" rel="noopener" style="color:#1f5f5a">'
@@ -214,9 +240,11 @@ def render_mg_ops(ops: list[dict]) -> None:
             with col, st.container(border=True):
                 html(
                     '<div style="display:flex;flex-wrap:wrap;gap:6px">'
-                    + tag.format(bg, fg, 600, escape(o["prioridade"]))
-                    + tag.format("#e2e8e5", "#51615c", 400, escape(o.get("t") or ""))
-                    + tag.format("#e2e8e5", "#51615c", 400, escape(o.get("polo") or ""))
+                    + tag.format(bg, fg, 600, escape(o["prioridade"]), "Prioridade da oportunidade")
+                    + tag.format("#e2e8e5", "#51615c", 400, escape(o.get("t") or ""),
+                                 escape(MG_TIPO.get(o.get("t"), "")))
+                    + tag.format("#e2e8e5", "#51615c", 400, escape(o.get("polo") or ""),
+                                 escape("Polo: " + MG_POLO.get(o.get("polo"), o.get("polo") or "")))
                     + f'</div><div style="font-size:12px;color:#51615c;margin-top:8px">LEAD IM '
                     f'<code style="background:#f7e6cf;color:#16211f;padding:2px 6px;border-radius:5px">{escape(o["im"])}</code></div>'
                     f'<h3 style="margin:6px 0 2px;font-size:17px;line-height:1.25">{escape(o["e"])}</h3>'
@@ -224,7 +252,8 @@ def render_mg_ops(ops: list[dict]) -> None:
                     f'{escape(o["distancia"])}</div>'
                     '<dl style="margin:10px 0 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;'
                     'font-size:13.5px">'
-                    + row("Situação", o.get("st")) + row("Demanda", o.get("eq")) + row("Quem acionar", o.get("q"))
+                    + row("Situação", o.get("st")) + row("Demanda", o.get("eq"))
+                    + row("Frota sugerida (Pecém)", o.get("gs")) + row("Quem acionar", o.get("q"))
                     + row("Janela 2027", o.get("janela")) + "</dl>"
                     + (f'<p style="margin:10px 0 0;font-size:13px">{fontes}</p>' if fontes else "")
                     + (ui.crm_block(s, crm.lead_url(s["lead_id"])) if s else "")
@@ -461,6 +490,10 @@ with tab_mg:
 
     from radar import minas
     components.html(minas.page("topo"), height=minas.HEIGHT["topo"], scrolling=False)
+    html('<h2 style="margin:22px 0 4px;font-size:clamp(22px,2.8vw,30px)">Como funciona a demanda (animação 3D)</h2>'
+         '<p style="color:#51615c;margin:0 0 10px;max-width:75ch;font-size:15px">Do Pecém à parada da Metso e às obras '
+         'seguintes em Minas: por que vale levar o guindaste. Use ❚❚ para pausar e clique na barra para avançar.</p>')
+    components.html(minas.video_page(), height=minas.VIDEO_HEIGHT, scrolling=False)
     render_mg_ops(minas.load_ops())
     components.html(minas.page("base"), height=minas.HEIGHT["base"], scrolling=False)
 

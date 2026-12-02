@@ -157,6 +157,18 @@ temas:
       - {texto: mineradora Ceará, prioridade: 2}
       - {texto: siderúrgica Pecém, prioridade: 2}
       - {texto: projeto de mineração investimento, prioridade: 3}
+      # Minas Gerais (aba Minas Gerais: demanda Metso em Ouro Branco e obras de 2027 para segurar a frota em MG)
+      - {texto: CSN Casa de Pedra P15, prioridade: 3}
+      - {texto: Samarco Fase 3 Germano, prioridade: 3}
+      - {texto: Gerdau Ouro Branco parada, prioridade: 3}
+      - {texto: Usiminas Ipatinga obra, prioridade: 3}
+      - {texto: Vale Barão de Cocais usina, prioridade: 3}
+      - {texto: Vallourec Jeceaba, prioridade: 3}
+      - {texto: Anglo American Minas-Rio filtragem, prioridade: 3}
+      - {texto: CBMM Araxá expansão, prioridade: 3}
+      - {texto: Sigma Lithium Jequitinhonha, prioridade: 3}
+      - {texto: montagem eletromecânica Minas Gerais, prioridade: 3}
+      - {texto: parada de manutenção alto-forno Minas Gerais, prioridade: 3}
   - nome: Industrial
     termos:
       - {texto: nova fábrica Ceará, exa: true, prioridade: 1}

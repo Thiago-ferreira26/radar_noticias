@@ -53,6 +53,14 @@ __HIDE__
 </body></html>"""
 
 
+VIDEO = Path(__file__).resolve().parent / "minas_3d.html"  # animação 3D didática da demanda (Three.js)
+VIDEO_HEIGHT = 540
+
+
+def video_page() -> str:
+    return VIDEO.read_text(encoding="utf-8")
+
+
 def page(part: str) -> str:
     code = SCRIPT.read_text(encoding="utf-8").replace("</script", "<\\/script")
     return PAGE.replace("__HIDE__", HIDE[part]).replace("__SCRIPT__", code)

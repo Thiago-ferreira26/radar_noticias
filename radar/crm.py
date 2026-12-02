@@ -171,6 +171,7 @@ def build_mg_body(o: dict) -> str:
         + line("Prioridade", o.get("prioridade"))
         + line("Situação", o.get("st"))
         + line("Demanda de guindaste/área", o.get("eq"))
+        + line("Frota sugerida (Pecém, estimativa a confirmar)", o.get("gs"))
         + line("Quem acionar", o.get("q"))
         + line("Janela 2027", o.get("janela"))
         + (f"<br><b>Fontes:</b><br>{fontes}" if fontes else "")

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@700&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#eef1f0;font-family:"IBM Plex Sans",system-ui,sans-serif;color:#16211f}
+.wrap{position:relative;width:100%;height:100%;border-radius:14px;overflow:hidden;background:#cfe3ea}
+canvas{display:block;width:100%;height:100%}
+.cap{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:min(92%,900px);text-align:center;
+ font-family:"IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;font-weight:700;font-size:clamp(17px,3vw,30px);line-height:1.15;
+ color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 2px 6px #000;transition:opacity .35s;pointer-events:none}
+.step{position:absolute;left:14px;top:12px;background:#0d2b2aee;color:#eba14a;font-size:13px;font-weight:600;padding:5px 10px;border-radius:8px}
+.info{position:absolute;right:14px;top:12px;background:#0d2b2aee;color:#e9efec;font-size:13px;padding:8px 12px;border-radius:10px;
+ max-width:min(320px,60%);line-height:1.35;transition:opacity .35s}
+.info b{color:#eba14a}
+.bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(transparent,#0d2b2acc)}
+.bar button{font:inherit;font-size:14px;min-width:44px;min-height:36px;border:0;border-radius:8px;background:#eba14a;color:#16211f;cursor:pointer;font-weight:600}
+.bar button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.prog{flex:1;height:6px;background:#ffffff40;border-radius:3px;overflow:hidden;cursor:pointer}
+.prog div{height:100%;width:0;background:#eba14a}
+.time{color:#fff;font-size:12.5px;min-width:70px;text-align:right}
+.fail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:#16211f}
+</style></head><body>
+<div class="wrap" id="wrap">
+ <div class="step" id="step">1/7</div>
+ <div class="info" id="info" style="opacity:0"></div>
+ <div class="cap" id="cap"></div>
+ <div class="bar"><button id="play" aria-label="Pausar">❚❚</button><button id="again" aria-label="Recomeçar">↺</button>
+  <div class="prog" id="prog" title="Ir para este ponto"><div id="progIn"></div></div><span class="time" id="time"></span></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const wrap=document.getElementById("wrap");
+if(!window.THREE){wrap.innerHTML='<div class="fail">Não foi possível carregar a animação 3D neste navegador.</div>';return}
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true})}catch(e){wrap.innerHTML='<div class="fail">Este navegador não suporta animação 3D (WebGL).</div>';return}
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));wrap.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color("#cfe3ea");scene.fog=new THREE.Fog("#cfe3ea",90,230);
+const cam=new THREE.PerspectiveCamera(34,16/9,.5,600);
+scene.add(new THREE.HemisphereLight("#ffffff","#8a8270",.85));
+const sun=new THREE.DirectionalLight("#ffffff",.75);sun.position.set(40,80,50);scene.add(sun);
+const M=c=>new THREE.MeshLambertMaterial({color:c});
+const box=(w,h,d,c,x=0,y=0,z=0,p=scene)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);p.add(m);return m};
+const cyl=(r,h,c,x=0,y=0,z=0,p=scene,seg=20)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),M(c));m.position.set(x,y,z);p.add(m);return m};
+const sign=(lines,w,h,bg,fg)=>{const cv=document.createElement("canvas");cv.width=512;cv.height=Math.round(512*h/w);const g=cv.getContext("2d");
+ g.fillStyle=bg;g.fillRect(0,0,cv.width,cv.height);g.strokeStyle=fg;g.lineWidth=8;g.strokeRect(8,8,cv.width-16,cv.height-16);g.fillStyle=fg;g.textAlign="center";g.textBaseline="middle";
+ const n=lines.length;lines.forEach((t,i)=>{g.font=`700 ${i?40:54}px IBM Plex Sans, sans-serif`;g.fillText(t,cv.width/2,cv.height*(i+.5)/n)});
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));return m};
+const post=(x,z,lines,w=9,h=3.6,bg="#1f7a3a",fg="#fff")=>{const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ cyl(.18,5,"#777",-w/2+.6,2.5,0,g,8);cyl(.18,5,"#777",w/2-.6,2.5,0,g,8);const s=sign(lines,w,h,bg,fg);s.position.set(0,5+h/2-.4,0);g.add(s);return g};
+
+/* cenário: chão, estrada, usina (Gerdau/Metso), obra da CSN P15, placas */
+box(700,.2,260,"#d8d0bb",120,-.1,0);
+box(700,.05,7,"#5d6163",120,.02,6);
+for(let x=-200;x<460;x+=8)box(3.5,.06,.25,"#f4f1e6",x,.05,6);
+// usina Gerdau (Ouro Branco)
+box(18,10,12,"#b8402f",40,5,-16);box(18.4,1,12.4,"#8e2f22",40,10.4,-16);box(10,6,9,"#9aa3a8",56,3,-15);
+[[52,-24],[56,-24],[60,-22]].forEach(([x,z],i)=>{cyl(1.1,22-i*3,"#e9e6df",x,(22-i*3)/2,z);cyl(1.15,1.4,"#c0392b",x,22-i*3-2,z)});
+box(5,6,.3,"#4b4b4b",36,3,-9.9);
+const plant=post(47,-5,["GERDAU · OURO BRANCO","parada Metso · mar/2027"],10,3.2,"#0d2b2a","#eba14a");plant.position.y=0;
+// peça do moinho (a carga da Metso)
+const mill=new THREE.Group();scene.add(mill);const millBody=cyl(1.5,5,"#7d858b",0,0,0,mill);millBody.rotation.z=Math.PI/2;
+cyl(1.7,.4,"#5d6468",-2.4,0,0,mill).rotation.z=Math.PI/2;cyl(1.7,.4,"#5d6468",2.4,0,0,mill).rotation.z=Math.PI/2;
+const MILL_A=new THREE.Vector3(37,1.7,-6.5),MILL_B=new THREE.Vector3(21,1.7,-3.5);mill.position.copy(MILL_A);
+// obra CSN P15 (estrutura metálica)
+const steel="#3f6f8f";[[104,-6],[116,-6],[104,-16],[116,-16]].forEach(([x,z])=>box(.8,11,.8,steel,x,5.5,z));
+box(12.8,.7,.7,steel,110,10.9,-16);box(.7,.7,10.8,steel,104,10.9,-11);box(.7,.7,10.8,steel,116,10.9,-11);
+box(4,3,4,"#c9761a",122,1.5,-10);box(3,3,3,"#c9761a",126,1.5,-14);
+const beam=box(12.8,.7,.7,"#e0a526",0,0,0);const BEAM_A=new THREE.Vector3(108,.4,-1.5),BEAM_B=new THREE.Vector3(110,10.9,-6);beam.position.copy(BEAM_A);
+post(96,-1.5,["CSN P15 · CONGONHAS","a ~20 km de Ouro Branco"],10,3.2,"#0d2b2a","#eba14a");
+post(150,-1,["SAMARCO","Mariana · 100 km"]);post(176,-1,["USIMINAS","Ipatinga · 300 km"]);
+post(-30,-1,["OURO BRANCO (MG)","~2.500 km do Pecém"]);post(-150,-1,["PECÉM (CE)","base Cordeiro"],9,3.6,"#c9761a","#fff");
+
+/* guindaste GT 100t */
+const crane=new THREE.Group();scene.add(crane);
+const Y="#e8a91f";box(10,1.1,2.6,Y,0,1.45,0,crane);box(2,1.9,2.6,"#f2efe6",4.6,2.5,0,crane);box(1.9,.9,2.5,"#1d2f3a",4.75,2.8,0,crane);
+for(let i=0;i<5;i++)[-1.3,1.3].forEach(z=>{const w=cyl(.62,.5,"#1b1b1b",-3.6+i*1.9,.62,z,crane,16);w.rotation.x=Math.PI/2});
+const outr=[];[[-4,1],[-4,-1],[3,1],[3,-1]].forEach(([x,s])=>{const o=box(.5,.4,1.2,"#555",x,1.1,s*1.2,crane);const pad=box(.9,.9,.9,"#333",0,-.6,s*.5,o);o.userData={s,pad};outr.push(o)});
+const turret=new THREE.Group();turret.position.set(-2,2.3,0);crane.add(turret);box(3,1.1,2.4,Y,0,.3,0,turret);box(1.3,1,1,"#f2efe6",.3,1.1,1,turret);
+const boomPivot=new THREE.Group();boomPivot.position.set(-1.1,.9,0);turret.add(boomPivot);
+const L=11;const boomG=new THREE.BoxGeometry(L,.75,.75);boomG.translate(L/2,0,0);const boom=new THREE.Mesh(boomG,M(Y));boomPivot.add(boom);
+const boomG2=new THREE.BoxGeometry(L,.5,.5);boomG2.translate(L/2,0,0);const boom2=new THREE.Mesh(boomG2,M("#f0c44a"));boomPivot.add(boom2);
+const rope=box(.07,1,.07,"#222");const hook=box(.55,.7,.55,"#c0392b");
+const label=post(0,0,["GT 100t · CORDEIRO"],6,1.3,"#e8a91f","#16211f");label.children.forEach(c=>c.visible=c.geometry.type==="PlaneGeometry");scene.remove(label);
+const tag=label.children.find(c=>c.geometry.type==="PlaneGeometry");tag.position.set(0,6.3,0);crane.add(tag);
+// caminhão munck acompanhando
+const munck=new THREE.Group();scene.add(munck);box(6.5,1.2,2.3,"#1f5f5a",0,1.3,0,munck);box(1.8,1.8,2.3,"#f2efe6",3.5,2.2,0,munck);
+box(.5,2.4,.5,"#e8a91f",1.9,2.9,0,munck);box(3.6,.35,.35,"#e8a91f",.3,4,0,munck);
+for(let i=0;i<3;i++)[-1.15,1.15].forEach(z=>{const w=cyl(.55,.45,"#1b1b1b",-2.2+i*2.4,.55,z,munck,14);w.rotation.x=Math.PI/2});
+
+/* linha do tempo da animação */
+const T=56,ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const lerp=(a,b,t)=>a+(b-a)*t,V=(x,y,z)=>new THREE.Vector3(x,y,z);
+function key(t,ks){if(t<=ks[0][0])return ks[0][1];for(let i=1;i<ks.length;i++){if(t<=ks[i][0]){const [t0,a]=ks[i-1],[t1,b]=ks[i],u=ease((t-t0)/(t1-t0));
+ return a.isVector3?a.clone().lerp(b,u):lerp(a,b,u)}}return ks[ks.length-1][1]}
+const CAPS=[[0,6.5,"1/7","O GT 100t da Cordeiro sai do Pecém (CE) rumo a Ouro Branco (MG): ~2.500 km de estrada",
+  "<b>Mobilização:</b> guindaste + munck + prancha. Frete de ida e volta é o maior custo da operação."],
+ [6.5,11,"2/7","Março/2027: a Metso faz a parada de manutenção da usina da Gerdau",
+  "<b>Parada:</b> manutenção programada de uma planta em operação. Serviço curto e intenso, com data marcada."],
+ [11,21,"3/7","O guindaste patola, ergue a lança e tira as peças do moinho para a manutenção",
+  "<b>Metso @ Gerdau:</b> GT 100t por ~32 dias, munck 16t por ~55 dias, plataforma e prancha."],
+ [21,27,"4/7","A parada dura cerca de 32 dias. Voltar vazio ao Pecém come a margem do contrato",
+  "<b>Conta:</b> a margem da Metso sozinha não paga a ida e a volta. Ver a calculadora logo abaixo."],
+ [27,33,"5/7","Em vez de voltar: a CSN monta a planta P15 a 20 km dali, durante 2027",
+  "<b>Obra:</b> implantação ou expansão. O guindaste fica meses na montagem."],
+ [33,42,"6/7","O mesmo guindaste monta a estrutura metálica da nova planta",
+  "<b>CSN Mineração (P15):</b> montagem eletromecânica, filtragem e minerodutos."],
+ [42,56,"7/7","Samarco, Usiminas e outras obras mantêm a frota ocupada em Minas: a mobilização se paga",
+  "<b>Resultado:</b> uma viagem do Pecém, vários contratos em MG ao longo de 2027."]];
+// posições do guindaste (x na estrada) e do munck
+const CRANE_X=[[0,-140],[6.5,-20],[10,30],[21,30],[24,30],[30.5,104],[42,104],[48,104],[55,190]];
+const CRANE_Z=[[0,6],[9,6],[10,2.5],[24,2.5],[25,6],[29.5,6],[30.5,3],[42,3],[43,6]];
+const OUT=[[0,0],[10.3,0],[11.3,1],[22.5,1],[23.5,0],[31,0],[32,1],[45,1],[46,0]];
+const pivot=(cx,cz)=>V(cx-3.1,4.2+.2,cz);
+// ponta da lança: repouso = deitada sobre a cabine
+const REST=dx=>V(dx+7.6,3.9,0);
+function tipAt(t,cx,cz){
+ if(t<11.8||(t>=23&&t<32.6)||t>=45)return null;
+ if(t<21){const above=V(MILL_A.x,15,MILL_A.z),aboveB=V(MILL_B.x,15,MILL_B.z);
+  return key(t,[[11.8,REST(cx).setZ(cz)],[13.2,above],[16.5,above],[18,aboveB],[21,aboveB]])}
+ if(t<23)return key(t,[[21,V(MILL_B.x,15,MILL_B.z)],[23,REST(cx).setZ(cz)]]);
+ const aA=V(BEAM_A.x,17,BEAM_A.z),aB=V(BEAM_B.x,17,BEAM_B.z);
+ return key(t,[[32.6,REST(cx).setZ(cz)],[34,aA],[36.5,aA],[38.5,aB],[43,aB],[45,REST(cx).setZ(cz)]])}
+function hookY(t){ // altura do gancho e posição da carga
+ if(t<21)return key(t,[[13.2,12],[14.2,MILL_A.y+1.9],[15,MILL_A.y+1.9],[16.5,9],[18,9],[19.5,MILL_B.y+1.9],[20.3,MILL_B.y+1.9],[21,12]]);
+ return key(t,[[34,14],[35,BEAM_A.y+.9],[35.6,BEAM_A.y+.9],[36.5,12.5],[38.5,12.5],[40,BEAM_B.y+.9],[41,BEAM_B.y+.9],[43,14]])}
+const cap=document.getElementById("cap"),step=document.getElementById("step"),info=document.getElementById("info");
+let lastCap=-1;
+function frame(t){
+ const cx=key(t,CRANE_X),cz=key(t,CRANE_Z);crane.position.set(cx,0,cz);
+ const mx=Math.min(cx-12,key(t,[[0,-152],[9.5,10],[24,10],[30.5,88],[47,88],[55,175]]));munck.position.set(mx,0,6);
+ const o=key(t,OUT);outr.forEach(m=>{m.position.z=m.userData.s*(1.2+o*1.6);m.userData.pad.visible=o>.05;m.scale.y=1});
+ // lança
+ const tip=tipAt(t,cx,cz),pv=pivot(cx,cz);let elev=.04,slew=0,ext=1;
+ if(tip){const d=V(tip.x-pv.x,0,tip.z-pv.z),h=Math.hypot(d.x,d.z);slew=Math.atan2(-d.z,d.x);elev=Math.atan2(tip.y-pv.y,h);ext=Math.max(1,Math.hypot(h,tip.y-pv.y)/L)}
+ turret.rotation.y=slew;boomPivot.rotation.z=elev;boom2.position.x=(ext-1)*L;
+ const tipW=new THREE.Vector3(L,0,0);boom2.localToWorld(tipW);
+ const lifting=!!tip,hy=lifting?Math.min(tipW.y-.8,hookY(t)):tipW.y-.8;
+ rope.visible=hook.visible=lifting;
+ if(lifting){const len=Math.max(.2,tipW.y-hy);rope.scale.y=len;rope.position.set(tipW.x,hy+len/2,tipW.z);hook.position.set(tipW.x,hy,tipW.z)}
+ // cargas acompanham o gancho quando içadas
+ if(t>=15&&t<20.3){mill.position.set(tipW.x,hy-1.9,tipW.z)}else if(t>=20.3&&t<56){mill.position.copy(MILL_B)}else mill.position.copy(MILL_A);
+ if(t>=35.6&&t<41){beam.position.set(tipW.x,hy-.9,tipW.z)}else if(t>=41){beam.position.copy(BEAM_B)}else beam.position.copy(BEAM_A);
+ // câmera
+ const aerial=ease((t-48)/5);
+ const look=V(cx+2,3+aerial*2,-4+aerial*-6);
+ const off=V(lerp(20,-30,aerial),lerp(17,70,aerial),lerp(34,60,aerial));
+ const wide=t>=11.5&&t<21||t>=33&&t<42?1:0;
+ cam.position.copy(look.clone().add(off.multiplyScalar(lerp(1,1.25,wide))));cam.lookAt(look);
+ // legendas
+ const i=CAPS.findIndex(c=>t>=c[0]&&t<c[1]);if(i!==lastCap){lastCap=i;const c=CAPS[Math.max(0,i)];
+  cap.style.opacity=0;info.style.opacity=0;setTimeout(()=>{cap.textContent=c[3];step.textContent=c[2];info.innerHTML=c[4];cap.style.opacity=1;info.style.opacity=1},200)}
+}
+/* reprodução */
+let t=0,playing=true,last=null,visible=true;
+const playBt=document.getElementById("play"),progIn=document.getElementById("progIn"),time=document.getElementById("time");
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1.2?48:34;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(wrap);resize();
+function loop(now){requestAnimationFrame(loop);if(!visible||!wrap.clientWidth)return;const dt=last==null?0:Math.min(.1,(now-last)/1000);last=now;
+ if(playing){t+=dt;if(t>=T)t=0}frame(t);renderer.render(scene,cam);progIn.style.width=(t/T*100)+"%";time.textContent=`${fmt(t)} / ${fmt(T)}`}
+requestAnimationFrame(loop);
+window.mgSeek=s=>{t=s;lastCap=-1;frame(t);renderer.render(scene,cam)}; // usado nos testes
+playBt.onclick=()=>{playing=!playing;playBt.textContent=playing?"❚❚":"▶";playBt.setAttribute("aria-label",playing?"Pausar":"Continuar")};
+document.getElementById("again").onclick=()=>{t=0;lastCap=-1;if(!playing)playBt.click()};
+document.getElementById("prog").onclick=e=>{const r=e.currentTarget.getBoundingClientRect();t=Math.max(0,Math.min(T-.01,(e.clientX-r.left)/r.width*T));lastCap=-1};
+if("IntersectionObserver" in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting;last=null}).observe(wrap);
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){playing=false;playBt.textContent="▶";t=14}
+})();
+</script>
+</body></html>
