@@ -190,6 +190,42 @@ def send_mg_lead(o: dict, user: dict, empresa: dict | None = None) -> dict:
     return _create_lead(fields, user, {"obra_cod": o["im"]}, title)
 
 
+def build_pa_body(o: dict) -> str:
+    """Corpo do lead de um projeto da aba Carajás (campos de carajas.load)."""
+    def line(label, value):
+        return f"<b>{escape(label)}:</b> {escape(str(value))}<br>" if value else ""
+
+    fontes = "".join(f'• <a href="{escape(u)}">{escape(n)}</a><br>' for n, u in o.get("fontes") or [])
+    return (
+        "<b>Radar Cordeiro · Watchlist Carajás</b><br>"
+        f"<b>Lead IM:</b> {escape(o['im'])}<br><br>"
+        + line("Empresa", o.get("empresa"))
+        + line("Projeto", f"{o.get('projeto')} ({o.get('mineral')})")
+        + line("Local", f"{o.get('municipio')} / PA")
+        + line("Tipo", o.get("tipo"))
+        + line("Fase", o.get("fase"))
+        + line("Prioridade", o.get("prioridade_txt"))
+        + line("Situação", o.get("situacao"))
+        + line("Demanda de guindaste/linha amarela/área", o.get("demanda"))
+        + line("Quem acionar", o.get("quem_acionar"))
+        + line("Próximo gatilho", o.get("proximo_gatilho"))
+        + line("Janela", o.get("janela"))
+        + (f"<br><b>Fontes:</b><br>{fontes}" if fontes else "")
+    )
+
+
+def send_pa_lead(o: dict, user: dict, empresa: dict | None = None) -> dict:
+    """Cria o lead de um projeto da aba Carajás (registrado em crm_leads.obra_cod = código IM-PA-…)."""
+    title = f"{o.get('empresa')} — {o.get('projeto')} ({o.get('municipio')}/PA)"
+    fields = {
+        "TITLE": f"[{o['im']}] {title}"[:255],
+        "COMMENTS": build_pa_body(o) + (cnpj.bloco_lead(empresa) if empresa else ""),
+        "ASSIGNED_BY_ID": int(user["id"]),
+        "SOURCE_DESCRIPTION": f"Radar Cordeiro · Carajás {o['im']}"[:255],
+    }
+    return _create_lead(fields, user, {"obra_cod": o["im"]}, title)
+
+
 def lead_url(lead_id) -> str | None:
     """Link do lead na interface do Bitrix (mesmo domínio do webhook, sem o token)."""
     url = config.bitrix_webhook_url()

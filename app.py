@@ -10,7 +10,7 @@ from datetime import date, timedelta
 import pandas as pd
 import streamlit as st
 
-from radar import auth, cnpj, config, crm, db, dossier, export, images, minas, score, ui
+from radar import auth, carajas, cnpj, config, crm, db, dossier, export, images, minas, score, ui
 from radar.collector import add_from_url, run_collection, set_nota_manual, set_sem_relacao
 from radar.classify import CATEGORIES, has_relation
 
@@ -270,6 +270,69 @@ def render_mg_ops(ops: list[dict]) -> None:
                            send=lambda user, empresa, o=o: crm.send_mg_lead(o, user, empresa=empresa))
 
 
+PA_FILTERS = {"Todos": lambda o: True, "Muito alta e alta": lambda o: (o.get("prioridade") or 9) <= 2,
+              "Cobre": lambda o: "Cobre" in (o.get("mineral") or ""),
+              "Obras": lambda o: o.get("tipo") in ("Obra", "Emergencial", "Expansão"),
+              "Paradas e ramp-up": lambda o: o.get("tipo") in ("Parada", "Ramp-up"),
+              "Longo prazo": lambda o: o.get("prioridade") == 4}
+
+
+def render_pa_ops(ops: list[dict], feed: pd.DataFrame) -> None:
+    """Aba Carajás: novidades da watchlist (cards do feed) e os projetos como cards com o botão do Bitrix."""
+    from html import escape
+
+    html('<h2 style="margin:22px 0 4px;font-size:clamp(20px,2.4vw,26px)">Novidades da watchlist no feed</h2>'
+         '<p style="color:#51615c;margin:0 0 8px;font-size:14px">Notícias com gatilho que a revisão de segunda '
+         'incluiu no feed (marca “Watchlist Carajás”). Também aparecem na Visão do dia.</p>')
+    if feed.empty:
+        st.caption("Nenhuma novidade com gatilho incluída ainda. A primeira revisão automática roda na segunda.")
+    else:
+        render_cards(feed, limit=9, key="pa")
+
+    html('<h2 style="margin:26px 0 4px;font-size:clamp(20px,2.4vw,26px)">Projetos monitorados</h2>'
+         '<p style="color:#51615c;margin:0 0 8px;font-size:14px;max-width:75ch">Os 11 projetos da watchlist, '
+         'com situação, demanda provável para a Cordeiro e quem acionar. Use “Enviar para o Bitrix” para criar o lead.</p>')
+    flt = st.segmented_control("Filtrar projetos", list(PA_FILTERS), default="Todos", key="pa_filter",
+                               label_visibility="collapsed") or "Todos"
+    shown = [o for o in ops if PA_FILTERS[flt](o)]
+    if not shown:
+        st.caption("Nenhum projeto neste filtro.")
+        return
+    sent = load_sent_mg()  # mesmo registro por código (obra_cod = IM-PA-…)
+    row = lambda label, value: (f'<dt style="color:#51615c">{label}</dt><dd style="margin:0">{escape(value)}</dd>'
+                                if value else "")
+    tag = ('<span style="font-size:12.5px;padding:3px 9px;border-radius:6px;background:{0};color:{1};'
+           'font-weight:{2}">{3}</span>')
+    for start in range(0, len(shown), CARDS_PER_ROW):
+        cols = st.columns(CARDS_PER_ROW, gap="small")
+        for col, o in zip(cols, shown[start:start + CARDS_PER_ROW]):
+            bg, fg = carajas.PR_CORES.get(o.get("prioridade"), carajas.PR_CORES[4])
+            fontes = " · ".join(f'<a href="{escape(u)}" target="_blank" rel="noopener" style="color:#1f5f5a">'
+                                f'{escape(n)} ↗</a>' for n, u in o.get("fontes") or [])
+            s = sent.get(o["im"])
+            with col, st.container(border=True):
+                html(
+                    '<div style="display:flex;flex-wrap:wrap;gap:6px">'
+                    + tag.format(bg, fg, 600, escape(o["prioridade_txt"]))
+                    + tag.format("#e2e8e5", "#51615c", 400, escape(o.get("tipo") or ""))
+                    + tag.format("#e2e8e5", "#51615c", 400, escape(o.get("mineral") or ""))
+                    + f'</div><div style="font-size:12px;color:#51615c;margin-top:8px">LEAD IM '
+                    f'<code style="background:#f7e6cf;color:#16211f;padding:2px 6px;border-radius:5px">{escape(o["im"])}</code></div>'
+                    f'<h3 style="margin:6px 0 2px;font-size:17px;line-height:1.25">{escape(o["projeto"])}</h3>'
+                    f'<div style="font-size:13.5px;color:#51615c">{escape(o.get("empresa") or "")} · '
+                    f'{escape(o.get("municipio") or "")} (PA) · {escape(o.get("fase") or "")}</div>'
+                    '<dl style="margin:10px 0 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;'
+                    'font-size:13.5px">'
+                    + row("Situação", o.get("situacao")) + row("Demanda", o.get("demanda"))
+                    + row("Quem acionar", o.get("quem_acionar")) + row("Próximo gatilho", o.get("proximo_gatilho"))
+                    + row("Janela", o.get("janela")) + "</dl>"
+                    + (f'<p style="margin:10px 0 0;font-size:13px">{fontes}</p>' if fontes else "")
+                    + (ui.crm_block(s, crm.lead_url(s["lead_id"])) if s else "")
+                )
+                crm_button({"title": f"[{o['im']}] {o['empresa']} — {o['projeto']}"}, f"pa_crm_{o['im']}", s,
+                           send=lambda user, empresa, o=o: crm.send_pa_lead(o, user, empresa=empresa))
+
+
 def nota_control(r: dict, key: str) -> None:
     """Administrador: define a nota da notícia à mão (prevalece sobre o cálculo) ou volta ao cálculo."""
     manual = r.get("nota_manual")
@@ -485,13 +548,25 @@ st.write("")
 
 # Executivos veem só a Visão do dia; Histórico, Coleta e logs e Configuração são da visão de administrador.
 # A aba Minas Gerais aparece para todos; o link ?aba=minas abre o painel direto nela.
-MG_TAB = "Minas Gerais"
-_mg_default = MG_TAB if str(st.query_params.get("aba", "")).lower() == "minas" else None
+MG_TAB, PA_TAB = "Minas Gerais", "Carajás"
+_aba = str(st.query_params.get("aba", "")).lower()
+_mg_default = {"minas": MG_TAB, "carajas": PA_TAB}.get(_aba)
 if is_admin:
-    tab_day, tab_hist, tab_leads, tab_run, tab_cfg, tab_mg = st.tabs(
-        ["Visão do dia", "Histórico", "Leads enviados", "Coleta e logs", "Configuração", MG_TAB], default=_mg_default)
+    tab_day, tab_hist, tab_leads, tab_run, tab_cfg, tab_mg, tab_pa = st.tabs(
+        ["Visão do dia", "Histórico", "Leads enviados", "Coleta e logs", "Configuração", MG_TAB, PA_TAB],
+        default=_mg_default)
 else:
-    tab_day, tab_mg = st.tabs(["Visão do dia", MG_TAB], default=_mg_default)
+    tab_day, tab_mg, tab_pa = st.tabs(["Visão do dia", MG_TAB, PA_TAB], default=_mg_default)
+
+with tab_pa:
+    import streamlit.components.v1 as components
+
+    _pa_ops = carajas.load()
+    components.html(carajas.page(_pa_ops), height=carajas.HEIGHT, scrolling=False)
+    _pa_feed = news[news["signal_type"].fillna("").str.startswith(carajas.FEED_TAG)].sort_values(
+        "collected_at", ascending=False)
+    render_pa_ops(_pa_ops, _pa_feed)
+    st.html(carajas.footer())
 
 with tab_mg:
     import streamlit.components.v1 as components
@@ -683,6 +758,7 @@ with tab_leads:
         ok = ok.join(info, on="news_id")
         cod = ok["obra_cod"].fillna("").astype(str)
         ok["title"] = ok["title"].fillna(cod.map(lambda c: ("Minas Gerais · " if c.startswith("IM-MG-")
+                                                            else "Carajás · " if c.startswith("IM-PA-")
                                                             else "Mapa de Obras · ") + c))
         ok["lead_im"] = ok["lead_im"].fillna(ok["obra_cod"])
         ok["bitrix"] = ok["lead_id"].map(crm.lead_url)

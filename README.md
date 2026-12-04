@@ -20,6 +20,7 @@ radar/
   tv_obras.html            layout do Modo TV do Mapa de Obras
   brasil_mapa.json         contorno dos estados usado nos mapas de obras
   ui.py                    CSS e blocos HTML da identidade visual da newsletter
+  carajas.py               aba Carajás (watchlist de mineração do Sudeste do PA), lê static/carajas.json
 pages/tv.py                rota /tv — carrossel em tela cheia para a TV
 mapa_obras.py              app separado do Mapa de Obras (streamlit run mapa_obras.py)
 obras_app/painel.py        página inicial do Mapa de Obras (mapa, fichas, Bitrix, Excel, importação)
