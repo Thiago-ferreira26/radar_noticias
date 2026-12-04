@@ -325,7 +325,7 @@ def render_pa_ops(ops: list[dict], feed: pd.DataFrame) -> None:
                     'font-size:13.5px">'
                     + row("Situação", o.get("situacao")) + row("Demanda", o.get("demanda"))
                     + row("Quem acionar", o.get("quem_acionar")) + row("Próximo gatilho", o.get("proximo_gatilho"))
-                    + row("Janela", o.get("janela")) + "</dl>"
+                    + row("Início → fim", o.get("janela")) + "</dl>"
                     + (f'<p style="margin:10px 0 0;font-size:13px">{fontes}</p>' if fontes else "")
                     + (ui.crm_block(s, crm.lead_url(s["lead_id"])) if s else "")
                 )

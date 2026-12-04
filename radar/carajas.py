@@ -45,20 +45,26 @@ def load() -> list[dict]:
     return ops
 
 
-def _tri(x: float) -> str:
+MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+
+
+def _mes(x: float, fim: bool = False) -> str:
+    """Ano decimal → "mês/aa". No fim, 2028.0 é o fim de dez/2027 (a janela termina antes do ponto)."""
+    if fim:
+        x = min(x, 2030.999) - 1e-6
     ano = int(x)
-    return f"{(int((x - ano) * 4 + 1e-6) + 1)}T{str(ano)[2:]}"
+    return f"{MESES[min(int((x - ano) * 12), 11)]}/{str(ano)[2:]}"
 
 
 def _janela(o: dict) -> str:
     if o.get("estudo"):
         return "em estudos (sem data)"
-    if o.get("recorrente"):
-        return f"paradas recorrentes {int(o['inicio'])}–{int(o['fim'])}"
     if o.get("inicio") is None:
         return ""
-    txt = f"{_tri(o['inicio'])} a {_tri(min(o['fim'], 2030.99))}"
-    return txt + (" (estimada)" if o.get("estimada") else "")
+    ini, fim = _mes(o["inicio"]), _mes(ANO1 if o.get("recorrente") else o["fim"], fim=True)
+    if o.get("recorrente"):
+        return f"paradas recorrentes de {ini} a {fim}"
+    return f"{ini} a {fim}" + (" (estimada)" if o.get("estimada") else "")
 
 
 def header() -> str:
@@ -71,10 +77,10 @@ def header() -> str:
         bh = round(130 * c["usd_mi"] / top)
         x, y = 30 + i * 78, 160 - bh
         valor = f"US$ {c['usd_mi'] / 1000:.1f} bi".replace(".", ",") if c["usd_mi"] >= 1000 else f"US$ {c['usd_mi']} mi"
-        bars.append(f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="4" fill="{"#c9761a" if c["ano"] >= 2028 else "#1f5f5a"}"/>'
+        bars.append(f'<rect x="{x}" y="{y}" width="{bw}" height="{bh}" rx="4" fill="{"url(#hach)" if c["ano"] >= 2028 else "#0b3d5c"}" stroke="#0b3d5c" stroke-width="1.5"/>'
                     f'<text x="{x + bw / 2}" y="{y - 6}" text-anchor="middle" font-size="12" font-weight="600" fill="#16211f">{valor}</text>'
                     f'<text x="{x + bw / 2}" y="178" text-anchor="middle" font-size="12" fill="#51615c">{c["ano"]}</text>')
-    svg = _img(f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}">{"".join(bars)}'
+    svg = _img(f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}">{DEFS}{"".join(bars)}'
                '<line x1="20" y1="160" x2="410" y2="160" stroke="#d5dcd8"/></svg>',
                f"width:100%;max-width:{w}px;display:block", "Capex de cobre da Vale em Carajás por ano")
     return (
@@ -89,53 +95,91 @@ def header() -> str:
         '<div style="flex:1 1 340px;background:#fff;border:1px solid #d5dcd8;border-radius:12px;padding:14px 16px">'
         '<div style="font-weight:700;font-size:15px">Capex de cobre da Vale em Carajás</div>'
         f'<div style="font-size:12.5px;color:#51615c;margin-bottom:4px">{escape(d["capex_fonte"])} '
-        'O salto de 2028 (laranja) é quando a montagem pesada deve se concentrar.</div>'
+        'As barras hachuradas (2028 em diante) mostram o salto, quando a montagem pesada deve se concentrar.</div>'
         f'{svg}</div></div>'
     )
 
 
+def _swatch(pr: int, x: float, y: float, w: float, h: float, dash: bool = False, title: str = "") -> str:
+    """Barra de prioridade que não depende de cor: sólida escura, hachurada, pontilhada ou só contorno."""
+    fill = {1: "#0b3d5c", 2: "url(#hach)", 3: "url(#pont)", 4: "#ffffff"}[pr]
+    d = ' stroke-dasharray="6 4"' if dash else ""
+    t = f"<title>{escape(title)}</title>" if title else ""
+    return (f'<rect x="{x}" y="{y}" width="{max(w, 4)}" height="{h}" rx="5" fill="{fill}" '
+            f'stroke="#16211f" stroke-width="1.3"{d}>{t}</rect>')
+
+
+PR_CURTO = {1: "MUITO ALTA", 2: "ALTA", 3: "MÉDIA", 4: "LONGO PRAZO"}
+DEFS = ('<defs><pattern id="hach" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+        '<rect width="7" height="7" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#0b3d5c" stroke-width="3"/>'
+        '</pattern><pattern id="pont" width="6" height="6" patternUnits="userSpaceOnUse">'
+        '<rect width="6" height="6" fill="#ffffff"/><circle cx="3" cy="3" r="1.2" fill="#51615c"/></pattern></defs>')
+
+
 def timeline(ops: list[dict]) -> str:
-    """Linha do tempo 2026–2030: barra = janela de obra/demanda; losango = marco; tracejado = estimada."""
-    left, right, row = 200, 960, 30
+    """Linha do tempo 2026–2030. A prioridade aparece em texto e em textura (sem depender de cor);
+    dentro ou ao lado de cada barra, o mês de início e o de fim."""
+    name_x, pr_x, left, right, row, bh = 196, 206, 300, 1090, 40, 22
     span = right - left
     xs = lambda v: left + (min(max(v, ANO0), ANO1) - ANO0) / (ANO1 - ANO0) * span
-    h = 40 + row * len(ops) + 10
-    parts = []
+    h = 46 + row * len(ops) + 8
+    parts = [DEFS]
     for a in range(ANO0, ANO1 + 1):
         x = xs(a)
-        parts.append(f'<line x1="{x}" y1="22" x2="{x}" y2="{h - 6}" stroke="#e2e8e5"/>')
+        parts.append(f'<line x1="{x}" y1="26" x2="{x}" y2="{h - 6}" stroke="#d5dcd8"/>')
         if a < ANO1:
-            parts.append(f'<text x="{x + span / (ANO1 - ANO0) / 2}" y="15" text-anchor="middle" font-size="13" '
-                         f'font-weight="600" fill="#51615c">{a}</text>')
-    hoje = 2026 + (11 + 3 / 31) / 12  # 04/12/2026, referência da linha de base
-    parts.append(f'<line x1="{xs(hoje)}" y1="22" x2="{xs(hoje)}" y2="{h - 6}" stroke="#a1441f" stroke-dasharray="3 3"/>')
+            parts.append(f'<text x="{x + span / (ANO1 - ANO0) / 2}" y="17" text-anchor="middle" font-size="15" '
+                         f'font-weight="700" fill="#16211f">{a}</text>')
+    parts.append(f'<text x="{right + 14}" y="17" font-size="13" font-weight="700" fill="#51615c">INÍCIO → FIM</text>')
+    hoje =2026 + (11 + 3 / 31) / 12  # 04/12/2026, referência da linha de base
+    parts.append(f'<line x1="{xs(hoje)}" y1="26" x2="{xs(hoje)}" y2="{h - 6}" stroke="#16211f" stroke-width="1.5" '
+                 f'stroke-dasharray="2 3"/><text x="{xs(hoje) + 4}" y="36" font-size="11" font-weight="700" '
+                 'fill="#16211f">hoje</text>')
     for i, o in enumerate(ops):
-        y = 40 + i * row
-        bg, fg = PR_CORES.get(o.get("prioridade"), PR_CORES[4])
-        parts.append(f'<text x="{left - 10}" y="{y + 5}" text-anchor="end" font-size="13" fill="#16211f">'
-                     f'{escape(o["projeto"][:26])}</text>')
+        y = 50 + i * row
+        pr = o.get("prioridade") if o.get("prioridade") in PR_CURTO else 4
+        parts.append(f'<text x="{name_x}" y="{y + 5}" text-anchor="end" font-size="14" font-weight="600" fill="#16211f">'
+                     f'{escape(o["projeto"][:24])}</text>'
+                     f'<text x="{pr_x}" y="{y + 5}" font-size="10.5" font-weight="700" letter-spacing=".04em" '
+                     f'fill="#51615c">{PR_CURTO[pr]}</text>')
         if o.get("inicio") is None:
             continue
-        x0, x1 = xs(o["inicio"]), xs(ANO1 if (o.get("recorrente") or o.get("estudo")) else o["fim"])
-        dash = ' stroke-dasharray="5 4"' if (o.get("estimada") or o.get("estudo") or o.get("recorrente")) else ""
-        fill = "none" if o.get("estudo") else bg
-        parts.append(f'<rect x="{x0}" y="{y - 8}" width="{max(x1 - x0, 4)}" height="16" rx="8" fill="{fill}" '
-                     f'stroke="{fg}"{dash}><title>{escape(o["projeto"])}: {escape(o["janela"])}</title></rect>')
+        fim = ANO1 if (o.get("recorrente") or o.get("estudo")) else o["fim"]
+        x0, x1 = xs(o["inicio"]), xs(fim)
+        dash = bool(o.get("estimada") or o.get("estudo") or o.get("recorrente"))
+        parts.append(_swatch(pr, x0, y - bh / 2, x1 - x0, bh, dash, f'{o["projeto"]}: {o["janela"]}'))
+        # período numa coluna própria à direita: não disputa espaço com a barra nem com o marco
+        txt = "em estudos" if o.get("estudo") else (
+            f'{_mes(o["inicio"])} → {_mes(fim, fim=True)}' + (" · recorrente" if o.get("recorrente") else ""))
+        parts.append(f'<text x="{right + 14}" y="{y + 5}" font-size="13" font-weight="700" fill="#16211f">'
+                     f'{escape(txt)}</text>')
         if o.get("marco") is not None:
             mx = xs(o["marco"])
-            parts.append(f'<path d="M{mx} {y - 8} L{mx + 7} {y} L{mx} {y + 8} L{mx - 7} {y} Z" fill="{fg}"/>'
-                         f'<text x="{mx + 10}" y="{y - 10}" font-size="11" fill="{fg}">{escape(o.get("marco_rotulo", ""))}</text>')
-    legenda = ('<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:#51615c;margin-top:4px">'
-               + "".join(f'<span><span style="display:inline-block;width:12px;height:12px;border-radius:3px;'
-                         f'background:{b};border:1px solid {f};vertical-align:-1px"></span> {escape(t)}</span>'
-                         for p, t in PRIORIDADE.items() for b, f in [PR_CORES[p]])
-               + '<span>◆ marco (start-up, FID, operação)</span><span>- - - janela estimada, recorrente ou em estudo</span>'
-               '<span style="color:#a1441f">┆ hoje</span></div>')
+            parts.append(f'<path d="M{mx} {y - 10} L{mx + 8} {y} L{mx} {y + 10} L{mx - 8} {y} Z" fill="#ffffff" '
+                         f'stroke="#16211f" stroke-width="2"/><circle cx="{mx}" cy="{y}" r="2.2" fill="#16211f"/>'
+                         f'<text x="{mx + 10}" y="{y - 12}" font-size="12" font-weight="700" fill="#16211f" stroke="#ffffff" '
+                         f'stroke-width="3" paint-order="stroke">'
+                         f'{escape(o.get("marco_rotulo", ""))}</text>')
+    lg = [f'<svg viewBox="0 0 1300 30" width="1300" height="30">{DEFS}']
+    x = 4
+    for pr, txt in PR_CURTO.items():
+        lg.append(_swatch(pr, x, 6, 34, 16) + f'<text x="{x + 40}" y="19" font-size="12.5" fill="#16211f">'
+                  f'{txt.capitalize()}</text>')
+        x += 50 + len(txt) * 7.5
+    lg.append(f'<path d="M{x + 8} 4 L{x + 16} 14 L{x + 8} 24 L{x} 14 Z" fill="#fff" stroke="#16211f" stroke-width="2"/>'
+              f'<text x="{x + 22}" y="19" font-size="12.5" fill="#16211f">marco (start-up, FID, operação)</text>')
+    x += 230
+    lg.append(f'<rect x="{x}" y="6" width="34" height="16" rx="4" fill="#fff" stroke="#16211f" stroke-dasharray="6 4"/>'
+              f'<text x="{x + 40}" y="19" font-size="12.5" fill="#16211f">contorno tracejado = estimada, recorrente '
+              'ou em estudo</text></svg>')
     return (f'<div style="background:#fff;border:1px solid #d5dcd8;border-radius:12px;padding:14px 16px;overflow-x:auto">'
-            '<div style="font-weight:700;font-size:15px;margin-bottom:6px">Linha do tempo 2026–2030</div>'
-            + _img(f'<svg viewBox="0 0 980 {h}" width="980" height="{h}">{"".join(parts)}</svg>',
-                   "width:100%;min-width:720px;display:block", "Linha do tempo dos projetos de Carajás")
-            + f'{legenda}</div>')
+            '<div style="font-weight:700;font-size:15px;margin-bottom:2px">Linha do tempo 2026–2030</div>'
+            '<div style="font-size:12.5px;color:#51615c;margin-bottom:6px">Cada barra mostra o mês de início e o de fim '
+            'da janela de demanda. A prioridade está escrita ao lado do nome e também na textura da barra.</div>'
+            + _img(f'<svg viewBox="0 0 1300 {h}" width="1300" height="{h}">{"".join(parts)}</svg>',
+                   "width:100%;min-width:760px;display:block", "Linha do tempo dos projetos de Carajás")
+            + _img("".join(lg), "width:100%;min-width:760px;display:block;margin-top:6px", "Legenda da linha do tempo")
+            + '</div>')
 
 
 def footer() -> str:

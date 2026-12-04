@@ -209,7 +209,7 @@ def build_pa_body(o: dict) -> str:
         + line("Demanda de guindaste/linha amarela/área", o.get("demanda"))
         + line("Quem acionar", o.get("quem_acionar"))
         + line("Próximo gatilho", o.get("proximo_gatilho"))
-        + line("Janela", o.get("janela"))
+        + line("Início → fim", o.get("janela"))
         + (f"<br><b>Fontes:</b><br>{fontes}" if fontes else "")
     )
 
