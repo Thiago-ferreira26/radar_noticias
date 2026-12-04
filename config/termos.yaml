@@ -97,6 +97,16 @@ excluir_se_contiver:
   - polícia federal
   - polícia militar
   - polícia rodoviária federal
+  # trânsito: fiscalização, multas e equipamentos do Detran, sem obra
+  - detran
+  - etilômetro
+  - etilômetros
+  - bafômetro
+  - blitz
+  - fiscalização de trânsito
+  - multas de trânsito
+  - radar de velocidade
+  - radares de velocidade
   # programação e decoração de Natal ("natal" sozinho não: é a capital do RN)
   - papai noel
   - natalina

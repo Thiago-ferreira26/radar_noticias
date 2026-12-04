@@ -187,6 +187,15 @@ CRANE_KW = ["obra", "constru", "implant", "instala", "fabrica", "usina", "parque
             "dessaliniz", "pelotiz", "siderurg", "estaleiro", "duplicac", "modernizac", "unidade",
             "gasoduto", "transmissao", "dragagem", "saneamento", "ppp", "hub", "bateria", "termica", "terminal",
             "laminadora", "rodoviari", "ferroviari", "arrendamento"]
+# Palavras de CRANE_KW que sozinhas não indicam obra ("linha nova na fábrica de Jacareí", "modernização da
+# fiscalização"): fora dos setores pesados, só contam com fábrica/planta/unidade nova ou valor de porte.
+WEAK_CRANE_KW = ["fabrica", "modernizac", "unidade", "investimento", "instala", "hub"]
+NEW_PLANT_KW = ["nova fabrica", "novas fabricas", "nova planta", "nova unidade", "novo galpao", "nova sede industrial",
+                "construir uma fabrica", "construcao da fabrica", "construcao de fabrica", "fabrica sera construida",
+                "capacidade de producao", "ampliar a capacidade", "ampliacao da capacidade", "dobrar a capacidade",
+                "dobrar sua capacidade", "aumentar a capacidade", "bilionari", "futura fabrica", "viabilizar a fabrica",
+                "transformador", "guindaste", "terminais"]
+WEAK_VALUE_MIN = 20  # R$ mi: fábrica/planta com investimento citado a partir disso volta a contar
 # Conteúdo sem obra (regulatório, macro, mercado financeiro).
 LOW_KW = ["regulament", "resolucao", "aneel aprova reajuste", "tarifa", "bolsa de valores", "dividendos",
           "cotacao", "inflacao", "selic", "artigo de opiniao", "artigo:", "podcast",
@@ -405,7 +414,12 @@ def classify(title: str, summary: str, theme: str | None = None, cfg: dict | Non
     ongoing = _has(text_n, ONGOING_KW) or (_has(text_n, ["canteiro"]) and _has(text_n, CANTEIRO_WORK_KW))
     # Setores pesados já indicam içamento por si; Industrial/Infra precisam de uma palavra de obra.
     heavy = category in STRONG_CATEGORIES and _has(text_n, CATEGORY_KW[category])
-    crane = (heavy or _has(text_n, CRANE_KW)) and not (_has(text_n, LOW_KW) and not ongoing)
+    value_big = value is not None and value >= porte
+    strong_hit = _has(text_n, [k for k in CRANE_KW if k not in WEAK_CRANE_KW])
+    plant_money = value is not None and value >= WEAK_VALUE_MIN and _has(text_n, ["fabrica", "planta"])
+    weak_only = not (strong_hit or _has(text_n, NEW_PLANT_KW) or value_big or plant_money or ongoing)
+    crane = ((heavy or (_has(text_n, CRANE_KW) and not weak_only))
+             and not (_has(text_n, LOW_KW) and not ongoing))
     scope = out_of_scope(title or "", summary or "", url, ufs, cfg)
 
     # Regras na ordem dos critérios da newsletter — a primeira que se encaixa define o teto.
