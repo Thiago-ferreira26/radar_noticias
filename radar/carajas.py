@@ -200,7 +200,8 @@ __BODY__
 <script>
 /* o iframe do Streamlit tem altura fixa: acompanha a altura real do conteúdo (muda com a largura) */
 (function(){var fe;try{fe=window.frameElement}catch(e){}if(!fe)return;
- var fit=function(){var h=Math.ceil(document.body.getBoundingClientRect().height);if(h>50&&Math.abs(fe.offsetHeight-h)>4){fe.style.height=h+"px";fe.setAttribute("height",h)}};
+ var box=fe.closest?fe.closest('[data-testid="stElementContainer"]'):null;
+ var fit=function(){var h=Math.ceil(document.body.getBoundingClientRect().height);if(h<=50)return;if(Math.abs(fe.offsetHeight-h)>4){fe.style.height=h+"px";fe.setAttribute("height",h)}/* o contêiner do Streamlit guarda a altura inicial: acompanha o iframe para não sobrepor o que vem depois */if(box&&Math.abs(box.offsetHeight-h)>4){box.style.height=h+"px";box.style.minHeight=h+"px"}};
  new ResizeObserver(fit).observe(document.body);window.addEventListener("load",fit);fit();})();
 </script></body></html>"""
 HEIGHT = 760  # altura inicial do iframe; o script ajusta ao conteúdo
