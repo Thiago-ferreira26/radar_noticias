@@ -76,6 +76,8 @@ CENARIOS = {
                  peca="filtros de rejeito da nova usina"),
     "Usiminas": dict(cenario="gasometro", carga="anel", carga_apoio="placa",
                      peca="os anéis de chapa do novo gasômetro, em altura"),
+    "Bemisa": dict(cenario="mina", carga="modulo", carga_apoio="placa",
+                   peca="equipamentos da britagem e do beneficiamento na parada"),
     "Anglo American": dict(cenario="planta", carga="coluna", carga_apoio="viga",
                            peca="colunas de flotação e equipamentos da filtragem"),
     "CBMM": dict(cenario="planta", carga="modulo", carga_apoio="viga",
