@@ -156,12 +156,19 @@ temas:
       - {texto: linha de transmissão Nordeste, prioridade: 3}
       - {texto: energia Pará investimento, prioridade: 3}
       - {texto: data center Pecém, prioridade: 2}
+      # Gatilhos do ICP (data center é vertical nova; SPE nova antecede a obra do parque)
+      - {texto: data center Ceará, prioridade: 2}
+      - {texto: data center Nordeste, prioridade: 3}
+      - {texto: parque eólico licença de instalação Nordeste, prioridade: 2}
+      - {texto: nova SPE eólica Rio Grande do Norte, prioridade: 3}
   - nome: Portos
     termos:
       - {texto: Porto do Pecém, exa: true, prioridade: 1}
       - {texto: Porto de Vila do Conde, prioridade: 2}
       - {texto: terminal portuário Pará, prioridade: 2}
       - {texto: Porto de Fortaleza, prioridade: 3}
+      - {texto: operador portuário Pecém obra, prioridade: 3}
+      - {texto: terminal portuário Nordeste obra, prioridade: 3}
   - nome: Mineração
     termos:
       - {texto: mineração Pará investimento, exa: true, prioridade: 1}
@@ -195,6 +202,13 @@ temas:
       - {texto: nova fábrica Pará, prioridade: 2}
       - {texto: ZPE Ceará, prioridade: 3}
       - {texto: investimento industrial Nordeste, prioridade: 3}
+      # Gatilhos do ICP B (indústria pesada: paradas, siderurgia, montagem, pedreiras)
+      - {texto: parada de manutenção Ceará, prioridade: 2}
+      - {texto: parada de manutenção indústria Pará, prioridade: 3}
+      - {texto: ArcelorMittal Pecém, prioridade: 2}
+      - {texto: montagem industrial Ceará, prioridade: 3}
+      - {texto: estrutura metálica montagem Nordeste, prioridade: 3}
+      - {texto: pedreira britagem Ceará, prioridade: 3}
   - nome: Óleo & Gás
     termos:
       - {texto: Margem Equatorial Petrobras, prioridade: 2}

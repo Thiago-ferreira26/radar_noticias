@@ -10,7 +10,7 @@ from datetime import date, timedelta
 import pandas as pd
 import streamlit as st
 
-from radar import auth, carajas, cnpj, config, crm, db, dossier, export, images, minas, score, ui
+from radar import auth, carajas, cnpj, config, crm, db, dossier, export, icp, images, minas, score, ui
 from radar.collector import add_from_url, run_collection, set_nota_manual, set_sem_relacao
 from radar.classify import CATEGORIES, has_relation
 
@@ -60,6 +60,10 @@ def load_news() -> pd.DataFrame:
     df["nota"] = [n["nota"] for n in notas]
     df["faixa"] = [n["faixa"] for n in notas]
     df["motivos"] = [n["motivos"] for n in notas]
+    df["icp"] = [n["icp"]["perfil"] for n in notas]  # perfil de cliente ideal (radar/icp.py)
+    df["icp_seg"] = [n["icp"]["segmento"] for n in notas]
+    df["icp_acionar"] = [n["icp"]["acionar"] for n in notas]
+    df["icp_motivo"] = [n["icp"]["motivo"] for n in notas]
     imgs = images.images_by_news()
     df["images"] = [imgs.get(i, []) for i in df["id"]]
     return df
@@ -374,7 +378,7 @@ HIGHLIGHTS = ["Novas hoje", "Alta prioridade"]
 HIGHLIGHT_COLORS = {"Novas hoje": "#1f5f5a", "Alta prioridade": "#c9761a"}
 PRAZOS = ["Curto", "Médio", "Longo", "A confirmar"]
 UF_PRIORITY = ["CE", "PA", "NE", "BR"]
-FILTER_SUFFIXES = ("q", "d", "v", "p", "n", "pz", "c", "uf", "fase", "exec")
+FILTER_SUFFIXES = ("q", "d", "v", "p", "n", "icp", "pz", "c", "uf", "fase", "exec")
 NOTA_LABELS = {"Quente": "Quente (8–10)", "Morna": "Morna (6–7,9)", "Fria": "Fria (4–5,9)", "Baixa": "Baixa (< 4)"}
 
 
@@ -430,6 +434,8 @@ def newsletter_filters(df: pd.DataFrame, key: str) -> pd.DataFrame:
     html(ui.criteria())
     notas = chip_row("Nota", list(NOTA_LABELS), f"{key}_n", fmt=NOTA_LABELS.get, dots=ui.NOTA_COLORS)
     html(ui.nota_criteria(score.weights(cfg)))
+    perfis = chip_row("Perfil ICP", icp.PERFIS, f"{key}_icp", dots=icp.CORES)
+    html(ui.icp_criteria())
     prazos = chip_row("Prazo da demanda", PRAZOS, f"{key}_pz", fmt=prazo_label)
     present = set(df["category"].dropna())
     cats = [c for c in CATEGORIES if c in present] + sorted(present - set(CATEGORIES))
@@ -462,6 +468,8 @@ def newsletter_filters(df: pd.DataFrame, key: str) -> pd.DataFrame:
         df = df[df["potential"].isin(pots)]
     if notas:
         df = df[df["faixa"].isin(notas)]
+    if perfis:
+        df = df[df["icp"].isin(perfis)]
     if prazos:
         df = df[df["prazo"].map(prazo_tier).isin(prazos)]
     if sel_cats:

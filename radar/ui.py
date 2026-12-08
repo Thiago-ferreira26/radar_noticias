@@ -128,6 +128,9 @@ h1,h2,h3{font-family:"IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;}
 .rc-cnpj dt{color:var(--ink-soft); font-weight:600}
 .rc-cnpj dd{margin:0; color:var(--ink); min-width:0; overflow-wrap:anywhere}
 
+/* Perfil ICP da notícia (radar/icp.py) */
+.rc-icp{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin:-2px 0 6px;font-size:11.5px;color:var(--ink-soft);line-height:1.35}
+.rc-icp b{font-size:10.5px;font-weight:700;color:#fff;background:var(--c);border-radius:999px;padding:2px 8px;text-transform:uppercase;letter-spacing:.03em}
 /* Nota 0–10: chance de virar relacionamento e demanda */
 .rc-nota{display:flex;gap:10px;align-items:center;margin:6px 0 8px;padding:6px 10px;border-radius:8px;
   border-left:4px solid var(--c);background:color-mix(in srgb, var(--c) 9%, transparent)}
@@ -364,6 +367,24 @@ def nota_criteria(weights: dict[str, float]) -> str:
     )
 
 
+def icp_criteria() -> str:
+    """Como o perfil ICP da notícia é definido (só critérios; os números do estudo comercial são confidenciais)."""
+    from .icp import AJUSTE, DESCRICAO
+
+    def aj(p):
+        return f" ({AJUSTE[p]:+g} na nota)".replace(".", ",") if AJUSTE.get(p) else ""
+    itens = "".join(f"<li><b>{h(p)}</b>{aj(p)}: {h(d)}.</li>" for p, d in DESCRICAO.items())
+    return (
+        '<details class="rc-criteria"><summary>Como o perfil ICP é definido</summary><div class="rc-criteria-body">'
+        "<p>O perfil de cliente ideal (ICP) da Cordeiro <b>não esconde notícias</b>: ele etiqueta o card, ajusta um "
+        "pouco a nota e serve de filtro opcional. Muita oportunidade nasce fora do perfil: quem contrata o "
+        "guindaste costuma ser o EPC, a montadora ou o fabricante, não o dono da obra.</p><ul>"
+        f"{itens}</ul><p>A leitura é automática, pelo título e pelo resumo (segmento, região e gatilho de obra "
+        "nova). Notícia sem etiqueta não se encaixou em nenhum perfil. Nota definida à mão pelo administrador não "
+        "recebe o ajuste.</p></div></details>"
+    )
+
+
 def section_title(title: str, count: int, color: str | None = None) -> str:
     dot = f'<span class="dot" style="background:{color}"></span>' if color else ""
     return f'<div class="rc-section">{dot}{h(title)} <span class="count">({count})</span></div>'
@@ -521,11 +542,18 @@ def card(row, is_new: bool = False, ficha_html: str = "", images: list[str] | No
         value = f'{row["nota"]:.1f}'.replace(".", ",")
         nota = (f'<div class="rc-nota" style="--c:{color}"><b>{value}</b>'
                 f'<span><em>Nota · {h(row.get("faixa"))}</em>{h(row.get("motivos"))}</span></div>')
+    icp_html = ""
+    if isinstance(row.get("icp"), str) and row.get("icp"):  # sem perfil vira NaN no DataFrame
+        from .icp import CORES
+        quem = f" · acionar: {h(row.get('icp_acionar'))}" if row.get("icp_acionar") else ""
+        seg = f"{h(row.get('icp_seg'))}" if row.get("icp_seg") else ""
+        icp_html = (f'<div class="rc-icp" style="--c:{CORES.get(row["icp"], "#7c8b86")}" '
+                    f'title="{h(row.get("icp_motivo"))}"><b>{h(row["icp"])}</b><span>{seg}{quem}</span></div>')
     return (
         f'<article class="rc-card {pc}">'
         + (f'<img class="rc-img" src="{h(images[0])}" alt="" loading="lazy">' if images else "") +
         f'<div class="rc-card-top"><div class="rc-tags">{vert_tag}{cat_tag}{uf_tags}</div>{new_badge}</div>'
-        f'<div class="rc-im"><span>Lead IM</span><b>{h(im_code(row))}</b></div>{nota}'
+        f'<div class="rc-im"><span>Lead IM</span><b>{h(im_code(row))}</b></div>{nota}{icp_html}'
         f'<h3><a href="{h(row.get("url"))}" target="_blank" rel="noopener">{h(row.get("title") or "(sem título)")}</a></h3>'
         f'<p class="summary">{h(row.get("summary"))}</p>'
         f"{crm_html}{impact}{ficha_html}"

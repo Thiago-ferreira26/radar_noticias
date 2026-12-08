@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from . import config
+from . import config, icp
 from .classify import detect_value_millions, norm
 
 CRITERIA = {  # chave: (rótulo, peso padrão)
@@ -163,11 +163,17 @@ def score(row: dict, ficha: dict | None = None, cfg: dict | None = None, w: dict
     total = round(min(10.0, max(0.0, sum(detail.values()) - penalty)), 1)
     if parts["fase"][1] == "Obra concluída":  # obra pronta: no máximo monitorar (fases futuras, manutenção)
         total = min(total, DONE_CAP)
+    perfil = icp.classify(row, cfg)  # ICP: etiqueta e ajuste pequeno na nota (não esconde nenhuma notícia)
+    ajuste = icp.AJUSTE.get(perfil["perfil"], 0.0)
+    if ajuste and row.get("demand") != "Não":
+        total = round(min(10.0, max(0.0, total + ajuste)), 1)
     reasons = [label for k, (level, label) in parts.items() if level > 0.25]
+    if perfil["perfil"]:
+        reasons.append(perfil["perfil"] + (f" ({ajuste:+g})".replace(".", ",") if ajuste else ""))
     if penalty:
         reasons.append(f"notícia antiga (−{penalty:g})")
     manual = row.get("nota_manual")
     if manual is not None and manual == manual:  # definida pelo administrador (NaN = não definida)
         total = round(min(10.0, max(0.0, float(manual))), 1)
         reasons = ["Nota definida pelo administrador"] + reasons
-    return {"nota": total, "faixa": band(total)[0], "motivos": " · ".join(reasons), "detalhe": detail}
+    return {"nota": total, "faixa": band(total)[0], "motivos": " · ".join(reasons), "detalhe": detail, "icp": perfil}
