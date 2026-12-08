@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import Counter
 from datetime import timedelta
 
-from . import config, db, dossier, images, score
+from . import config, db, dossier, icp, images, score
 from .classify import has_relation
 from .ui import NOTA_COLORS, POTENTIALS, UF_LABEL, VERT_COLORS, fmt_date
 from .ui import im_code as ui_im_code
@@ -90,5 +90,10 @@ def build_deck(max_ops: int | None = None, faixas: tuple[str, ...] | None = TV_F
             "faixa": s["faixa"],
             "notaColor": NOTA_COLORS.get(s["faixa"], "#7c8b86"),
             "motivos": s["motivos"],
+            # perfil de cliente ideal (radar/icp.py): etiqueta e quem acionar
+            "icp": s["icp"]["perfil"] or "",
+            "icpSeg": s["icp"]["segmento"] or "",
+            "icpAcionar": s["icp"]["acionar"] or "",
+            "icpColor": icp.CORES.get(s["icp"]["perfil"], "#7c8b86"),
         })
     return {"cover": cover, "slides": slides, "generatedAt": config.now().isoformat(timespec="seconds")}

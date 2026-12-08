@@ -43,13 +43,14 @@ SEG_A = [
     ("Eólico", _re(r"eolic", r"aerogerador", r"vestas", r"siemens gamesa", r"nordex", r"goldwind", r"envision",
                    r"turbinas? eolica", r"pas eolicas", r"parque eolico", r"offshore"),
      "fabricante da turbina (OEM), EPC do parque ou controlador"),
-    ("Transmissão", _re(r"linha de transmiss", r"subestac", r"transmissora", r"hvdc", r"bipolo", r"leilao de transmiss",
+    ("Transmissão", _re(r"linhas? de transmiss", r"subestac", r"transmissora", r"hvdc", r"bipolo", r"leilao de transmiss",
                         r"transformador"),
      "concessionária e EPC da linha/subestação"),
     ("Solar", _re(r"fotovoltaic", r"usinas? solar", r"parques? solar", r"complexos? solar", r"energia solar", r"solares"),
      "EPC do parque solar ou controlador"),
     ("Mineração", _re(r"minerac", r"mineradora", r"minerio", r"\bmina\b", r"cobre", r"niquel", r"bauxita", r"manganes",
-                      r"litio", r"ouro\b", r"terras raras", r"vale base metals", r"salobo", r"carajas", r"metso"),
+                      r"litio", r"ouro\b", r"terras raras", r"vale base metals", r"salobo", r"carajas", r"metso", r"copper", r"mining",
+                      r"iron ore", r"\blavra", r"jazida", r"beneficiamento de minerio"),
      "mineradora (implantação ou manutenção) e EPC/montadora"),
     ("Termelétrica / óleo e gás", _re(r"termeletric", r"\bute\b", r"eneva", r"petrobras", r"refinaria", r"petroleo",
                                       r"gas natural", r"gasoduto", r"\bgnl\b", r"\bglp\b", r"margem equatorial", r"lubnor"),
@@ -81,7 +82,7 @@ SEG_B = [
 ]
 SEG_C = _re(r"construcao civil", r"condominio", r"edificio", r"residencial", r"habitac", r"minha casa", r"shopping",
             r"pavimentac", r"recapeamento", r"duplicacao de rodovia", r"\brodovia", r"viaduto", r"saneamento", r"esgoto",
-            r"adutora", r"hospital", r"escola", r"transportadora", r"empreiteira")
+            r"adutora", r"cagece", r"compesa", r"embasa", r"anel viario", r"hospital", r"escola", r"transportadora", r"empreiteira")
 ANTI = _re(r"agronegocio", r"safra", r"colheita", r"soja", r"\bmilho\b", r"pecuaria", r"rebanho", r"agencia de cargas",
            r"despachante", r"frete maritimo", r"agricultor")
 # Gatilho de obra nova: notícia fora dos segmentos que ainda pode virar oportunidade ICP.

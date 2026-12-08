@@ -97,6 +97,8 @@
   .tag.vert{background:transparent; border:2px solid currentColor; filter:brightness(1.7);}
   .tag.uf{font-family:"IBM Plex Mono"; background:#173330; color:#63b8b0;}
   .tag.new{background:var(--amber-l); color:var(--teal-deep);}
+  .tag.icp{background:var(--c); color:#fff; filter:brightness(1.25);}
+  .entry .icpq{display:block; margin-top:calc(var(--u)*0.3); color:#cfdcd9;}
   .tag.p-muito-alto{background:#a34a12; color:#fff;} .tag.p-alto{background:#c9761a; color:#fff;}
   .tag.p-medio{background:#a1441f; color:#fff;} .tag.p-baixo{background:#7c8b86; color:#fff;}
   .op h2{margin:0; font-size:calc(var(--u)*3); line-height:1.15; font-weight:700;
@@ -192,6 +194,7 @@ __NO_TRANSLATE__
     return '<div class="op" style="display:contents"><div class="top"><div class="tags">'+
       '<span class="tag '+potCls(d.potential)+'">Potencial '+esc(d.potential)+'</span>'+
       (d.isNew ? '<span class="tag new">Novo na semana</span>' : '')+
+      (d.icp ? '<span class="tag icp" style="--c:'+d.icpColor+'">'+esc(d.icp)+(d.icpSeg ? ' · '+esc(d.icpSeg) : '')+'</span>' : '')+
       (d.vertical ? '<span class="tag vert" style="color:'+d.vertColor+'">'+esc(d.vertical)+'</span>' : '')+
       (d.category ? '<span class="tag">'+esc(d.category)+'</span>' : '')+ufs+'</div>'+
       (d.nota ? '<span class="nota" style="--c:'+d.notaColor+'"><b>'+esc(d.nota)+'</b><span><em>'+esc(d.faixa)+
@@ -203,7 +206,8 @@ __NO_TRANSLATE__
         '<div class="text">'+(imgs ? '<p class="sum">'+esc(d.summary)+'</p>' : '')+
           (d.impacto ? '<div class="impact"><div class="head"><span class="lab">💡 Impacto para a Cordeiro</span>'+
             '<span class="dem">Demanda de guindaste/área: '+esc(d.demand)+'</span></div><p>'+esc(d.impacto)+'</p></div>' : '')+
-          '<div class="entry"><b>Entrada da Cordeiro · '+esc(d.entrada)+'</b><span class="t">'+esc(d.fase)+' · '+esc(d.executor)+'</span></div>'+
+          '<div class="entry"><b>Entrada da Cordeiro · '+esc(d.entrada)+'</b><span class="t">'+esc(d.fase)+' · '+esc(d.executor)+'</span>'+
+            (d.icpAcionar ? '<span class="t icpq">Quem acionar (ICP): '+esc(d.icpAcionar)+'</span>' : '')+'</div>'+
         '</div></div>'+
       '<div class="foot"><span>'+esc(d.im)+' · '+esc(d.source)+' · '+esc(d.date)+'</span><span class="sig">'+esc(d.signal)+'</span></div></div>';
   }
