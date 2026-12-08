@@ -39,6 +39,7 @@ fontes_nao_incluidas:
   - {nome: Nordeste Investing, url: "https://nordesteinvesting.com.br", motivo: "Feed do site com erro (HTTP 500); notícias chegam pelas buscas"}
   - {nome: CanalEnergia, url: "https://www.canalenergia.com.br", motivo: "Feed do site vazio; notícias chegam pelas buscas"}
   - {nome: Diário do Pará, url: "https://diariodopara.com.br", motivo: "Feed geral político e sem feed de economia; coberto por buscas direcionadas (site:) no DuckDuckGo"}
+  - {nome: The Mining Brasil, url: "https://themining.com.br", motivo: "Site bloqueia leitura automática (feed e sitemap com HTTP 406); coberto por buscas direcionadas (site:)"}
   - {nome: Poder360, url: "https://www.poder360.com.br", motivo: "Feed geral político e feeds de Infra/Energia/Economia vazios; coberto por buscas direcionadas (site:)"}
 # Nota 0–10 de cada notícia (chance de virar relacionamento e demanda): peso máximo de cada critério.
 # Os pesos são reescalados para somar 10. Também editável na aba "Configuração".
@@ -182,6 +183,10 @@ temas:
       - {texto: Bemisa Pedra Branca Itabira, prioridade: 3}
       - {texto: Projeto Bambuí terras raras Tiros, prioridade: 3}
       - {texto: ValOre Água Azul ouro Pará, prioridade: 3}
+      # The Mining Brasil bloqueia leitura automática (feed e sitemap com HTTP 406): busca restrita ao site.
+      - {texto: "site:themining.com.br Carajás", prioridade: 3}
+      - {texto: "site:themining.com.br Minas Gerais", prioridade: 3}
+      - {texto: "site:themining.com.br obra planta mineração", prioridade: 3}
       - {texto: montagem eletromecânica Minas Gerais, prioridade: 3}
       - {texto: parada de manutenção alto-forno Minas Gerais, prioridade: 3}
   - nome: Industrial
