@@ -204,6 +204,12 @@ temas:
       - {texto: TGN Pecém, prioridade: 2}
       - {texto: Ultragaz Supergasbras terminal, prioridade: 2}
       - {texto: terminal GLP Pecém, prioridade: 2}
+      # Lubnor – refinaria da Petrobras no Porto do Mucuripe (Fortaleza): paradas de manutenção e obras usam guindaste;
+      # executivo soube de serviço da Sistermi (concorrente, ES) para a Petrobras no Mucuripe (dez/2026)
+      - {texto: Lubnor, prioridade: 2}
+      - {texto: Refinaria Lubnor parada de manutenção, prioridade: 2}
+      - {texto: Petrobras Mucuripe tancagem, prioridade: 2}
+      - {texto: Petrobras Fortaleza refinaria obra, prioridade: 2}
   - nome: Logística/Hidrovias
     termos:
       - {texto: Transnordestina obras, prioridade: 2}
