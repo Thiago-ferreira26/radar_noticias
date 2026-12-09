@@ -10,7 +10,7 @@ from datetime import date, timedelta
 import pandas as pd
 import streamlit as st
 
-from radar import auth, carajas, cnpj, config, crm, db, dossier, export, icp, images, minas, score, ui
+from radar import auth, carajas, cnpj, config, crm, db, dossier, export, icp, images, minas, score, semanal, ui
 from radar.collector import add_from_url, run_collection, set_nota_manual, set_sem_relacao
 from radar.classify import CATEGORIES, has_relation
 
@@ -554,17 +554,17 @@ with c_admin:
 html(ui.about(news["source"].value_counts().head(12).index.tolist() if len(news) else []))
 st.write("")
 
-# Executivos veem só a Visão do dia; Histórico, Coleta e logs e Configuração são da visão de administrador.
+# Executivos veem a Visão do dia e o Resumo semanal; Histórico, Coleta e logs e Configuração são da visão de administrador.
 # A aba Minas Gerais aparece para todos; o link ?aba=minas abre o painel direto nela.
-MG_TAB, PA_TAB = "Minas Gerais", "Carajás"
+MG_TAB, PA_TAB, SEM_TAB = "Minas Gerais", "Carajás", "Resumo semanal"
 _aba = str(st.query_params.get("aba", "")).lower()
-_mg_default = {"minas": MG_TAB, "carajas": PA_TAB}.get(_aba)
+_mg_default = {"minas": MG_TAB, "carajas": PA_TAB, "semanal": SEM_TAB}.get(_aba)
 if is_admin:
-    tab_day, tab_hist, tab_leads, tab_run, tab_cfg, tab_mg, tab_pa = st.tabs(
-        ["Visão do dia", "Histórico", "Leads enviados", "Coleta e logs", "Configuração", MG_TAB, PA_TAB],
+    tab_day, tab_hist, tab_leads, tab_sem, tab_run, tab_cfg, tab_mg, tab_pa = st.tabs(
+        ["Visão do dia", "Histórico", "Leads enviados", SEM_TAB, "Coleta e logs", "Configuração", MG_TAB, PA_TAB],
         default=_mg_default)
 else:
-    tab_day, tab_mg, tab_pa = st.tabs(["Visão do dia", MG_TAB, PA_TAB], default=_mg_default)
+    tab_day, tab_sem, tab_mg, tab_pa = st.tabs(["Visão do dia", SEM_TAB, MG_TAB, PA_TAB], default=_mg_default)
 
 with tab_pa:
     import streamlit.components.v1 as components
@@ -645,6 +645,88 @@ with tab_day:
                 label = "Mostrar menos" if show_all else f"Mostrar todas as {len(group)} notícias de {cat}"
                 st.button(label, key=f"day_more_{cat}", type="tertiary",
                           on_click=lambda k=f"day_all_{cat}": st.session_state.update({k: not st.session_state.get(k, False)}))
+
+# ------------------------------------------------------------------ resumo semanal
+def _barras_semana(dados: pd.DataFrame, cor, titulo_y: str, empilhar: bool):
+    """Barras por semana (mais antiga à esquerda), com dica ao passar o mouse; um único eixo."""
+    import altair as alt
+
+    base = alt.Chart(dados).encode(
+        x=alt.X("rotulo:N", sort=None, title=None, axis=alt.Axis(labelAngle=0, labelColor="#51615c", tickColor="#d5dcd8",
+                                                                  domainColor="#d5dcd8")),
+        y=alt.Y("valor:Q", title=titulo_y, stack="zero" if empilhar else None,
+                axis=alt.Axis(gridColor="#e6ebe9", domain=False, ticks=False, labelColor="#51615c",
+                              titleColor="#51615c", tickMinStep=1)),
+        tooltip=[alt.Tooltip("semana:N", title="Semana"), alt.Tooltip("serie:N", title="Série"),
+                 alt.Tooltip("valor:Q", title="Quantidade")],
+    )
+    marca = base.mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4, stroke="#ffffff", strokeWidth=2)
+    if cor is None:
+        return marca.encode(color=alt.value("#1f5f5a")).properties(height=260)
+    return marca.encode(color=alt.Color("serie:N", title=None, sort=list(cor),
+                                        scale=alt.Scale(domain=list(cor), range=list(cor.values())),
+                                        legend=alt.Legend(orient="top", labelColor="#16211f")),
+                        order=alt.Order("ordem:Q")).properties(height=260)
+
+
+with tab_sem:
+    _nws = semanal.noticias(all_news)
+    _lds = semanal.leads(load_leads(), all_news)
+    _sem = semanal.por_semana(_nws, _lds)
+    st.markdown("#### Resumo semanal: notícias por vertical e oportunidades no Bitrix")
+    st.caption("Semana de segunda a domingo. Conta só as notícias que aparecem no painel (com relação com a Cordeiro, "
+               "sem repetidas). **Leads enviados na semana** mostra a atividade dos executivos; **notícias que viraram "
+               "lead** mostra quantas notícias daquela semana foram enviadas ao Bitrix, em qualquer data depois.")
+    _opcoes = list(range(len(_sem)))
+    _i = st.selectbox("Semana", _opcoes, format_func=lambda k: _sem.iloc[k]["Semana"], key="sem_semana",
+                      index=1 if len(_sem) > 1 else 0)  # padrão: a última semana fechada
+    _w = _sem.iloc[_i]
+    _p = _sem.iloc[_i + 1] if _i + 1 < len(_sem) else None
+
+    def _delta(col):
+        return None if _p is None else int(_w[col] - _p[col])
+
+    _m = st.columns(6)
+    _m[0].metric("Notícias", int(_w["Notícias"]), _delta("Notícias"), border=True)
+    for _c, _v in zip(_m[1:4], semanal.VERTICAIS):
+        _c.metric(_v, int(_w[_v]), _delta(_v), border=True)
+    _m[4].metric("Leads enviados", int(_w["Leads enviados na semana"]), _delta("Leads enviados na semana"), border=True)
+    _m[5].metric("Notícias que viraram lead", f"{int(_w['Notícias da semana que viraram lead'])} "
+                 f"({_w['Conversão'] * 100:.1f}%)".replace(".", ","), border=True)
+    st.caption(f"Variação em relação à semana anterior. Das {int(_w['Notícias'])} notícias, "
+               f"{int(_w['Eólicas (em Energia)'])} são de eólica (dentro de Energia) e {int(_w['Quente ou Morna'])} "
+               f"têm nota Quente ou Morna. {int(_w['Executivos que enviaram'])} executivo(s) enviaram leads na semana.")
+
+    _hist = _sem.iloc[::-1].head(52).copy()  # mais antiga à esquerda
+    _hist["rotulo"] = _hist["inicio"].map(lambda d: f"{d:%d/%m}")
+    _g1, _g2 = st.columns(2)
+    with _g1:
+        st.markdown("**Notícias por semana e vertical**")
+        _d1 = _hist.melt(id_vars=["rotulo", "Semana"], value_vars=semanal.VERTICAIS, var_name="serie", value_name="valor")
+        _d1["ordem"] = _d1["serie"].map({v: k for k, v in enumerate(semanal.VERTICAIS)})
+        st.altair_chart(_barras_semana(_d1.rename(columns={"Semana": "semana"}), semanal.CORES, "Notícias", True),
+                        width="stretch")
+    with _g2:
+        st.markdown("**Leads enviados ao Bitrix por semana**")
+        _d2 = pd.DataFrame({"rotulo": _hist["rotulo"], "semana": _hist["Semana"], "serie": "Leads enviados",
+                            "valor": _hist["Leads enviados na semana"]})
+        st.altair_chart(_barras_semana(_d2, None, "Leads", False), width="stretch")
+
+    st.markdown("**Comparação semana a semana**")
+    st.dataframe(_sem.drop(columns=["inicio"]), hide_index=True, width="stretch",
+                 column_config={"Conversão": st.column_config.NumberColumn("Conversão", format="percent",
+                                                                           help="Notícias da semana que viraram lead ÷ notícias da semana")})
+    st.markdown("**Leads enviados por executivo**")
+    _exec = semanal.por_executivo(_lds, list(_sem["inicio"]))
+    if _exec.empty:
+        html(ui.empty("Nenhum lead enviado ao Bitrix ainda."))
+    else:
+        st.dataframe(_exec, hide_index=True, width="stretch")
+    st.download_button("Baixar resumo semanal (Excel)",
+                       data=lambda: semanal.excel(_sem, _exec, semanal.lista_leads(_lds, all_news)),
+                       file_name=f"radar-resumo-semanal-{today_key}.xlsx",
+                       mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                       key="sem_xlsx", on_click="ignore")
 
 if not is_admin:  # visão do executivo termina aqui
     html(ui.footer(f"Última atualização: {last_update} · Fuso {config.TZ.key}"))
