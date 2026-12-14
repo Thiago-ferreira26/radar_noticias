@@ -102,6 +102,7 @@ def por_semana(nws: pd.DataFrame, lds: pd.DataFrame, hoje: date | None = None) -
             "Executivos que enviaram": int(lw["executivo"].nunique()) if len(lw) else 0,
             "Notícias da semana que viraram lead": convertidas,
         }
+        linha["% de envio"] = pct(len(lw), len(n))  # leads enviados na semana ÷ notícias da semana
         linha["Conversão"] = (convertidas / len(n)) if len(n) else 0.0
         linhas.append(linha)
         s -= timedelta(days=7)
@@ -132,14 +133,23 @@ def lista_leads(lds: pd.DataFrame, all_news: pd.DataFrame) -> pd.DataFrame:
     }).sort_values("Enviado em", key=lambda s: pd.to_datetime(s, format="%d/%m/%Y"), ascending=False)
 
 
-def excel(semanas: pd.DataFrame, executivos: pd.DataFrame, lista: pd.DataFrame) -> bytes:
+def excel(semanas: pd.DataFrame, executivos: pd.DataFrame, lista: pd.DataFrame,
+          verticais: pd.DataFrame | None = None) -> bytes:
     buf = io.BytesIO()
     tab = semanas.drop(columns=["inicio"]).copy()
-    tab["Conversão"] = (tab["Conversão"] * 100).round(1)
-    tab = tab.rename(columns={"Conversão": "Conversão (%)"})
+    for c in ("Conversão", "% de envio"):
+        if c in tab:
+            tab[c] = (tab[c] * 100).round(1)
+    tab = tab.rename(columns={"Conversão": "Conversão (%)", "% de envio": "% de envio (%)"})
+    exe = executivos.map(lambda x: int(x) if isinstance(x, str) and x.isdigit() else x)  # números voltam a ser número
     with pd.ExcelWriter(buf, engine="openpyxl") as xw:
         tab.to_excel(xw, sheet_name="Por semana", index=False)
-        executivos.to_excel(xw, sheet_name="Por executivo", index=False)
+        if verticais is not None:
+            vt = verticais.copy()
+            for c in [c for c in vt.columns if c.startswith("% ")]:
+                vt[c] = (vt[c] * 100).round(1)
+            vt.to_excel(xw, sheet_name="Por vertical", index=False)
+        exe.to_excel(xw, sheet_name="Por executivo", index=False)
         lista.to_excel(xw, sheet_name="Leads enviados", index=False)
         for ws in xw.book.worksheets:
             for col in ws.columns:
@@ -147,3 +157,50 @@ def excel(semanas: pd.DataFrame, executivos: pd.DataFrame, lista: pd.DataFrame) 
                 ws.column_dimensions[col[0].column_letter].width = min(60, max(10, largura + 2))
             ws.freeze_panes = "B2"
     return buf.getvalue()
+
+
+def pct(parte: float, todo: float) -> float:
+    """Percentual de envio (0–1); 0 quando não há notícias."""
+    return (parte / todo) if todo else 0.0
+
+
+def fmt_pct(v: float) -> str:
+    return f"{v * 100:.1f}%".replace(".", ",")
+
+
+def por_vertical(nws: pd.DataFrame, lds: pd.DataFrame, semana: date | None = None) -> pd.DataFrame:
+    """Notícias, leads enviados ao Bitrix e % de envio por vertical — na semana pedida e em todo o período.
+
+    % de envio = leads enviados ÷ notícias (mesma vertical, mesmo período; o lead conta na semana em que foi enviado).
+    """
+    nw = nws[nws["semana"] == semana] if semana is not None else nws.iloc[0:0]
+    lw = lds[lds["semana"] == semana] if (semana is not None and len(lds)) else lds.iloc[0:0]
+    extras = [v for v in (lds["vert"].unique() if len(lds) else []) if v not in VERTICAIS]
+    linhas = []
+    for v in VERTICAIS + sorted(extras) + ["Total"]:
+        sel_n = (lambda d: d) if v == "Total" else (lambda d, v=v: d[d["vert"] == v])
+        sel_l = (lambda d: d) if v == "Total" else (lambda d, v=v: d[d["vert"] == v])
+        n_s, l_s = len(sel_n(nw)), len(sel_l(lw))
+        n_t, l_t = len(sel_n(nws)), len(sel_l(lds))
+        linhas.append({"Vertical": v,
+                       "Notícias na semana": n_s, "Enviados ao Bitrix na semana": l_s, "% de envio na semana": pct(l_s, n_s),
+                       "Notícias (todo o período)": n_t, "Enviados ao Bitrix (todo o período)": l_t,
+                       "% de envio (todo o período)": pct(l_t, n_t)})
+    return pd.DataFrame(linhas)
+
+
+def executivo_com_totais(executivos: pd.DataFrame, semanas_df: pd.DataFrame) -> pd.DataFrame:
+    """Tabela por executivo + linhas de total: leads enviados, notícias geradas e % de envio por semana (texto)."""
+    sem = semanas_df.set_index(semanas_df["inicio"].map(lambda d: f"{d:%d/%m}"))
+    cols = [c for c in executivos.columns if c not in ("Executivo", "Total")]
+    enviados = {c: int(sem.at[c, "Leads enviados na semana"]) for c in cols}
+    geradas = {c: int(sem.at[c, "Notícias"]) for c in cols}
+    tot_e, tot_g = sum(enviados.values()), sum(geradas.values())
+    out = executivos.astype({c: object for c in cols + ["Total"]}).copy()
+    out = pd.concat([out, pd.DataFrame([
+        {"Executivo": "Total enviado ao Bitrix", **enviados, "Total": tot_e},
+        {"Executivo": "Notícias geradas", **geradas, "Total": tot_g},
+        {"Executivo": "% de envio", **{c: fmt_pct(pct(enviados[c], geradas[c])) for c in cols},
+         "Total": fmt_pct(pct(tot_e, tot_g))},
+    ])], ignore_index=True)
+    return out.astype({c: str for c in cols + ["Total"]})

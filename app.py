@@ -708,22 +708,49 @@ with tab_sem:
                         width="stretch")
     with _g2:
         st.markdown("**Leads enviados ao Bitrix por semana**")
+        import altair as alt
         _d2 = pd.DataFrame({"rotulo": _hist["rotulo"], "semana": _hist["Semana"], "serie": "Leads enviados",
-                            "valor": _hist["Leads enviados na semana"]})
-        st.altair_chart(_barras_semana(_d2, None, "Leads", False), width="stretch")
+                            "valor": _hist["Leads enviados na semana"], "noticias": _hist["Notícias"],
+                            "pct": _hist["% de envio"].map(semanal.fmt_pct)})
+        _d2["qtd"] = [str(v) if v else "" for v in _d2["valor"]]
+        _d2["pct_rot"] = [p if v else "" for v, p in zip(_d2["valor"], _d2["pct"])]
+        _b2 = _barras_semana(_d2, None, "Leads", False).encode(
+            tooltip=[alt.Tooltip("semana:N", title="Semana"), alt.Tooltip("valor:Q", title="Enviados ao Bitrix"),
+                     alt.Tooltip("noticias:Q", title="Notícias da semana"), alt.Tooltip("pct:N", title="% de envio")])
+        _t2 = alt.Chart(_d2).encode(
+            x=alt.X("rotulo:N", sort=None),
+            y=alt.Y("valor:Q", scale=alt.Scale(domainMax=max(1, int(_d2["valor"].max())) * 1.35, nice=False)))
+        _q2 = _t2.mark_text(baseline="bottom", dy=-16, fontSize=12, fontWeight=700, color="#16211f").encode(text="qtd:N")
+        _p2 = _t2.mark_text(baseline="bottom", dy=-3, fontSize=10, color="#51615c").encode(text="pct_rot:N")
+        st.altair_chart(_b2 + _q2 + _p2, width="stretch")
+        st.caption("Rótulo: quantidade enviada ao Bitrix (% de envio = enviados na semana ÷ notícias da semana).")
+
+    st.markdown("**Notícias e envios ao Bitrix por vertical**")
+    _vt = semanal.por_vertical(_nws, _lds, _w["inicio"])
+    _pc = {c: st.column_config.NumberColumn(c, format="percent") for c in _vt.columns if c.startswith("% ")}
+    st.dataframe(_vt, hide_index=True, width="stretch", column_config=_pc)
+    st.caption(f"Semana {_w['Semana']} e todo o período. % de envio = enviados ao Bitrix ÷ notícias da vertical.")
 
     st.markdown("**Comparação semana a semana**")
     st.dataframe(_sem.drop(columns=["inicio"]), hide_index=True, width="stretch",
                  column_config={"Conversão": st.column_config.NumberColumn("Conversão", format="percent",
-                                                                           help="Notícias da semana que viraram lead ÷ notícias da semana")})
+                                                                           help="Notícias da semana que viraram lead ÷ notícias da semana"),
+                                "% de envio": st.column_config.NumberColumn("% de envio", format="percent",
+                                                                            help="Leads enviados na semana ÷ notícias da semana")})
     st.markdown("**Leads enviados por executivo**")
     _exec = semanal.por_executivo(_lds, list(_sem["inicio"]))
     if _exec.empty:
         html(ui.empty("Nenhum lead enviado ao Bitrix ainda."))
     else:
-        st.dataframe(_exec, hide_index=True, width="stretch")
+        _exec = semanal.executivo_com_totais(_exec, _sem)
+        _n = len(_exec)
+        st.dataframe(_exec.style.apply(lambda r: ["font-weight:700;background-color:#eef3f1"] * len(r)
+                                       if r.name >= _n - 3 else [""] * len(r), axis=1),
+                     hide_index=True, width="stretch")
+        st.caption("Últimas linhas: total enviado ao Bitrix, notícias geradas na semana e % de envio "
+                   "(enviados ÷ notícias geradas).")
     st.download_button("Baixar resumo semanal (Excel)",
-                       data=lambda: semanal.excel(_sem, _exec, semanal.lista_leads(_lds, all_news)),
+                       data=lambda: semanal.excel(_sem, _exec, semanal.lista_leads(_lds, all_news), _vt),
                        file_name=f"radar-resumo-semanal-{today_key}.xlsx",
                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                        key="sem_xlsx", on_click="ignore")
