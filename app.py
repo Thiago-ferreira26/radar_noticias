@@ -744,11 +744,40 @@ with tab_sem:
     else:
         _exec = semanal.executivo_com_totais(_exec, _sem)
         _n = len(_exec)
-        st.dataframe(_exec.style.apply(lambda r: ["font-weight:700;background-color:#eef3f1"] * len(r)
-                                       if r.name >= _n - 3 else [""] * len(r), axis=1),
-                     hide_index=True, width="stretch")
+        _n_exec = _n - 3  # as 3 últimas linhas são totais
+
+        def _estilo(r):
+            if r.name >= _n_exec:
+                return ["font-weight:700;background-color:#eef3f1"] * len(r)
+            return ["color:#1f5f8a;text-decoration:underline;cursor:pointer;font-weight:600"
+                    if c == "Executivo" else "" for c in r.index]
+
+        st.caption("👆 **Clique no nome do executivo** para abrir os leads que ele enviou ao Bitrix "
+                   "(ou clique no número de uma semana para ver só os leads daquela semana).")
+        _ev = st.dataframe(_exec.style.apply(_estilo, axis=1), hide_index=True, width="stretch",
+                           key="sem_exec_tab", on_select="rerun", selection_mode="single-cell")
         st.caption("Últimas linhas: total enviado ao Bitrix, notícias geradas na semana e % de envio "
                    "(enviados ÷ notícias geradas).")
+        _cel = _ev.selection.cells[0] if _ev and _ev.selection.cells else None
+        if _cel and _cel[0] < _n_exec:
+            _quem = _exec.iloc[_cel[0]]["Executivo"]
+            _sem_map = {f"{d:%d/%m}": d for d in _sem["inicio"]}
+            _so_sem = _sem_map.get(_cel[1])
+            _ll = semanal.leads_do_executivo(_lds, all_news, _quem, _so_sem)
+            _titulo = f"Leads enviados ao Bitrix por {_quem}" + (
+                f" na semana {semanal.rotulo(_so_sem)}" if _so_sem else "")
+            with st.container(border=True):
+                st.markdown(f"**{_titulo}** ({len(_ll)})")
+                if _ll.empty:
+                    st.info("Nenhum lead enviado nesse período.")
+                else:
+                    _ll["Lead no Bitrix"] = _ll.pop("lead_id").map(crm.lead_url)
+                    st.dataframe(_ll, hide_index=True, width="stretch", column_config={
+                        "Nota": st.column_config.NumberColumn("Nota", format="%.1f"),
+                        "Notícia (link)": st.column_config.LinkColumn("Notícia", display_text="Abrir notícia"),
+                        "Lead no Bitrix": st.column_config.LinkColumn("Lead no Bitrix", display_text=r"/details/(\d+)"),
+                    })
+                st.caption("Para fechar, clique de novo na mesma célula ou em outra linha da tabela.")
     st.download_button("Baixar resumo semanal (Excel)",
                        data=lambda: semanal.excel(_sem, _exec, semanal.lista_leads(_lds, all_news), _vt),
                        file_name=f"radar-resumo-semanal-{today_key}.xlsx",

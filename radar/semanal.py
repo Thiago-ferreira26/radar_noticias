@@ -204,3 +204,31 @@ def executivo_com_totais(executivos: pd.DataFrame, semanas_df: pd.DataFrame) -> 
          "Total": fmt_pct(pct(tot_e, tot_g))},
     ])], ignore_index=True)
     return out.astype({c: str for c in cols + ["Total"]})
+
+
+def leads_do_executivo(lds: pd.DataFrame, all_news: pd.DataFrame, executivo: str,
+                       semana: date | None = None) -> pd.DataFrame:
+    """Leads enviados ao Bitrix por um executivo (opcionalmente só numa semana de envio), do mais recente ao mais antigo."""
+    sel = lds[lds["executivo"] == executivo]
+    if semana is not None:
+        sel = sel[sel["semana"] == semana]
+    if sel.empty:
+        return pd.DataFrame()
+    sel = sel.sort_values("sent_at", ascending=False)
+    info = all_news.set_index("id")
+    nid = pd.to_numeric(sel["news_id"], errors="coerce")
+    cod = sel["obra_cod"].fillna("").astype(str)
+    titulo = nid.map(info["title"]).fillna(cod.map(lambda c: ("Minas Gerais · " if c.startswith("IM-MG-")
+                                                              else "Carajás · " if c.startswith("IM-PA-")
+                                                              else "Mapa de Obras · ") + c if c else ""))
+    col = lambda c: nid.map(info[c]) if c in info else pd.Series([None] * len(sel), index=sel.index)
+    return pd.DataFrame({
+        "Enviado em": sel["dia"].map(lambda d: f"{d:%d/%m/%Y}"),
+        "Semana do envio": sel["semana"].map(rotulo),
+        "Vertical": sel["vert"],
+        "Notícia / oportunidade": titulo,
+        "Nota": col("nota"),
+        "Faixa": col("faixa"),
+        "Notícia (link)": sel["news_url"].where(sel["news_url"].fillna("").str.startswith("http"), None),
+        "lead_id": sel["lead_id"],
+    }).reset_index(drop=True)
