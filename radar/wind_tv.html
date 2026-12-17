@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel TV Wind Nordeste</title>
+<meta name="claude:search" content="Painel para TV em modo apresentação que gira sozinho entre slides: cronograma mês a mês das oportunidades de energia eólica no Nordeste, cartões das empresas de cada mês, detalhe de cada oportunidade com torres e percentual já atendido, frota de guindastes de janeiro e idade dos parques em operação. Fundo azul escuro, letras grandes, mapas e barras. Também chamado de modo TV, kiosk ou painel de sala comercial.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#06183a;--p:#0c2350;--p2:#112d63;--line:#21407a;--ink:#f3f6ff;--mute:#a3b5d8;--blue:#4f8dff;--amb:#f5b301;--grn:#35c46f;--red:#f0505b;--f1:#4f8dff;--f2:#22c3d6;--f3:#a78bfa;--f4:#9aa3b5}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#020a1c;overflow:hidden}
+body{color:var(--ink);font:24px/1.35 Inter,system-ui,sans-serif}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:var(--bg);transform-origin:center;overflow:hidden}
+h1,h2,h3,.kv b,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;margin:0;line-height:1.05}
+header{position:absolute;inset:0 0 auto 0;height:96px;display:flex;align-items:center;gap:28px;padding:0 56px;border-bottom:1px solid var(--line);background:#051430}
+.brand{font-size:21px;color:var(--mute)}.brand b{color:var(--ink);font-size:24px;margin-right:12px}
+.sect{margin-left:auto;font-size:22px;font-weight:700;color:var(--amb)}
+.clock{font:700 40px/1 "Space Grotesk",sans-serif;text-align:right}.clock small{display:block;font:500 17px Inter,sans-serif;color:var(--mute);margin-top:4px}
+footer{position:absolute;inset:auto 0 0 0;height:74px;display:flex;align-items:center;gap:10px;padding:0 56px;background:#051430;border-top:1px solid var(--line)}
+footer .nav{display:flex;gap:8px;flex:1}
+footer button{font:600 18px Inter,sans-serif;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:30px;padding:8px 18px;cursor:pointer;white-space:nowrap}
+footer button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+footer .ctl{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:18px}
+#bar{position:absolute;left:0;top:-4px;height:4px;background:var(--amb);width:0}
+.slide{position:absolute;left:0;right:0;top:96px;bottom:74px;padding:34px 56px;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;display:flex;flex-direction:column;gap:24px}
+.slide.on{opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){.slide{transition:none}}
+.t1{font-size:52px}.t1 small{display:block;font:500 24px/1.3 Inter,sans-serif;color:var(--mute);margin-top:10px}
+.ey{font-size:20px;font-weight:700;color:var(--amb);margin-bottom:8px}
+.row{display:flex;gap:22px}.grow{flex:1;min-height:0}
+.pan{background:var(--p);border:1px solid var(--line);border-radius:18px;padding:22px 26px}
+.pan>h3{font-size:24px;color:var(--mute);font-family:Inter,sans-serif;font-weight:700;margin-bottom:14px}
+.kpis{display:grid;gap:16px}
+.kv{background:var(--p);border:1px solid var(--line);border-radius:16px;padding:18px 22px}
+.kv b{display:block;font-size:54px}.kv span{display:block;font-size:19px;color:var(--mute);margin-top:6px}
+.kv.hot{background:var(--amb);border-color:var(--amb);color:#1b1400}.kv.hot span{color:#3a2a00}
+.kv.g b{color:var(--grn)}
+.pill{display:inline-block;font-size:16px;font-weight:800;padding:4px 12px;border-radius:20px;white-space:nowrap}
+.pA{background:#2f6fe0;color:#fff}.pB{background:#e5b000;color:#1b1400}.pC{background:#5d6a85;color:#fff}
+.tag{display:inline-block;font-size:16px;font-weight:700;padding:3px 11px;border-radius:20px;border:1px solid currentColor;white-space:nowrap}
+.pb{height:12px;border-radius:8px;background:#22386a;overflow:hidden}.pb i{display:block;height:100%;background:var(--grn)}
+svg text{font-family:Inter,sans-serif}
+.st{fill:#13306a;stroke:#2c4d8e}
+.uf{fill:#7f96c4;font-weight:800;paint-order:stroke;stroke:#13306a}
+/* cronograma */
+.tl{display:grid;gap:16px;flex:1;min-height:0}
+.col{background:var(--p);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.col.now{border-color:var(--amb);box-shadow:inset 0 5px 0 var(--amb)}
+.col h3{font-size:34px}.col h3 small{display:block;font:500 18px Inter,sans-serif;color:var(--mute);margin-top:6px}.col h3 small b{color:var(--ink)}
+.chip{border-radius:12px;padding:12px 14px;background:var(--p2);border-left:8px solid var(--c)}
+.chip b{display:block;font-size:21px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chip small{display:block;font-size:16px;color:var(--mute);margin:2px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .m{font-size:17px}.chip .m em{font-style:normal;color:var(--grn);font-weight:700}.chip .m .no{color:var(--mute)}
+.chip .pb{margin-top:6px;height:8px}
+.hotd{color:var(--amb);font-weight:800}
+/* mês */
+.cards{display:grid;gap:20px;flex:1;min-height:0}
+.card{background:var(--p);border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:flex;flex-direction:column;gap:10px;border-top:8px solid var(--c);overflow:hidden}
+.card h2{font-size:34px}.card .sub{font-size:20px;color:var(--mute)}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:4px 0;font-size:19px}.card dt{color:var(--mute)}.card dd{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .tw{display:flex;gap:26px;align-items:flex-end;margin-top:auto}.card .tw b{font:700 40px "Space Grotesk",sans-serif;display:block}.card .tw span{font-size:17px;color:var(--mute)}
+.act{background:#0a1d44;border-left:6px solid var(--amb);border-radius:10px;padding:10px 16px;font-size:19px}.act b{color:var(--amb);display:block;font-size:16px}
+.cards.n5 .card h2{font-size:28px}.cards.n5 .card dl{font-size:17px}.cards.n5 .card .tw b{font-size:32px}.cards.n5 .act{font-size:17px}.cards.n5 dd{-webkit-line-clamp:1}
+/* detalhe */
+.dh{display:flex;align-items:flex-end;gap:30px}
+.dh .t1{font-size:56px}
+.dh .meta{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-size:21px}
+.dgrid{display:grid;grid-template-columns:560px minmax(0,1fr) minmax(0,1.15fr);gap:22px;flex:1;min-height:0}
+.map{background:#0a1f48;border:1px solid var(--line);border-radius:18px;overflow:hidden;position:relative}
+.map svg{width:100%;height:100%;display:block}
+.map .lg{position:absolute;left:14px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:16px;color:var(--mute)}
+.lg i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.split{display:flex;height:54px;border-radius:12px;overflow:hidden;font-weight:800;font-size:20px}
+.split span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.sl{display:flex;justify-content:space-between;font-size:18px;color:var(--mute);margin-top:8px}
+.cbar{display:flex;height:22px;border-radius:8px;overflow:hidden;margin:6px 0 8px}
+.cl{font-size:17px;display:grid;gap:4px}.cl i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px}
+.ufb{display:grid;grid-template-columns:44px 1fr auto;gap:8px 12px;align-items:center;font-size:17px}.ufb .bb{height:14px;border-radius:6px;background:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:18px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:15px;padding:0 8px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid #1a3366;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+td small{display:block;color:var(--mute);font-size:14px}
+.od{display:inline-block;min-width:40px;text-align:center;font-weight:800;border-radius:8px;padding:2px 6px;font-size:16px}
+.o1{background:#2f6fe0}.o2{background:#e5b000;color:#1b1400}.o3{background:#5d6a85}
+/* frota */
+.dms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;flex:1;min-height:0}
+.dm{background:var(--p);border:1px solid var(--line);border-left:10px solid var(--c);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.dm h3{font-size:24px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}.dm h3 span{font:800 16px Inter,sans-serif;color:var(--c);white-space:nowrap}
+.dm p{margin:0;font-size:16px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.dm .fr{font-size:17px;color:var(--ink)}
+.alert{background:#3a1018;border:1px solid var(--red);border-radius:14px;padding:14px 20px;font-size:20px}.alert b{color:#ff8c94}
+/* service */
+.hist{display:flex;align-items:flex-end;gap:6px;height:100%}
+.hist div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:14px;color:var(--mute)}
+.hist i{display:block;width:100%;border-radius:6px 6px 0 0}
+.hist em{font-style:normal;color:var(--ink);font-weight:700;font-size:15px;margin-bottom:4px}
+.ages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.age{background:var(--p);border:1px solid var(--line);border-top:10px solid var(--c);border-radius:16px;padding:18px 22px}
+.age h3{font-size:26px}.age .big{font-size:60px;margin:8px 0 2px}.age .big small{font:500 20px Inter,sans-serif;color:var(--mute)}
+.age p{margin:10px 0 0;font-size:18px;color:var(--mute)}
+.seg{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:12px}
+.gar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.gar div{padding:12px 14px;color:#fff}.gar div:first-child{border-radius:12px 0 0 12px}.gar div:last-child{border-radius:0 12px 12px 0}
+.gar b{display:block;font:700 34px "Space Grotesk",sans-serif}.gar span{font-size:16px}
+.sim{color:var(--grn);font-weight:800}
+</style>
+</head>
+<body>
+<div id="stage">
+<header><div class="brand"><b>Grupo Cordeiro · Wind</b>Inteligência de Mercado · oportunidades de eólico e energia no Nordeste · relatório de 11/12/2026</div><div class="sect" id="sect"></div><div class="clock" id="clock"></div></header>
+<main id="slides"></main>
+<footer><div id="bar"></div><div class="nav" id="nav"></div><div class="ctl"><span id="cnt"></span><button id="pp" title="Pausar ou continuar (barra de espaço)">Pausar</button><button id="fs" title="Tela cheia (tecla F)">Tela cheia</button></div></footer>
+</div>
+<script>
+__NO_TRANSLATE__
+const D=__D__;
+const SV=__SV__;
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(x,d=0)=>x==null||x===''||isNaN(x)?'—':Number(x).toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=x=>x==null||isNaN(x)?'—':Math.round(x*100)+'%';
+const F={1:['Montagem de parques','#4f8dff'],2:['O&M e grandes componentes','#22c3d6'],3:['Subestações','#a78bfa'],4:['Térmicas','#9aa3b5']};
+const ML={'2026-12':'dez/26','2027-01':'jan/27','2027-02':'fev/27','2027-03':'mar/27','2027-04':'abr/27','2027-05':'mai/27','2027-06':'jun/27','2027-07':'jul/27','2027-08':'ago/27'};
+const MF={'2027-01':'Janeiro','2027-02':'Fevereiro','2027-03':'Março','2027-04':'Abril','2027-05':'Maio','2027-06':'Junho','2027-07':'Julho','2027-08':'Agosto'};
+const NOW=new Set(['2026-12','2027-01']);
+const CC={'Até 500 t':'#35c46f','500–600 t':'#e5b000','600–800 t':'#f07b2a','Acima de 800 t':'#f0505b'};
+const CL=Object.keys(CC);
+const O=D.opps;
+const tw=p=>p[18]!=null?+p[18]:(+p[9]||0);
+function stat(o){const p=o.parks,c=p.filter(r=>r[12]==='SIM');const t=p.reduce((s,r)=>s+tw(r),0),tc=c.reduce((s,r)=>s+tw(r),0);return{p,n:p.length,t,tc,pc:t?tc/t:null,mw:p.reduce((s,r)=>s+(+r[8]||0),0),cli:c.length}}
+O.forEach(o=>{o.s=stat(o);const xy=o.parks.filter(r=>r[13]&&!r[14]).map(r=>r[13]);const u=xy.length?xy:o.parks.filter(r=>r[13]).map(r=>r[13]);o.xy=u.length?[u.reduce((s,q)=>s+q[0],0)/u.length,u.reduce((s,q)=>s+q[1],0)/u.length]:[0,0]});
+const ligar=o=>o.fm<='2027-02'?'<span class="hotd">ligar já</span>':'ligar em '+ML[o.mes];
+const prP=p=>`<span class="pill p${p}">Prioridade ${p}</span>`;
+
+/* mapa base */
+const allP=D.states.flatMap(s=>s.p.flat(2));
+const bx=allP.reduce((b,p)=>[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])],[1e9,1e9,-1e9,-1e9]);
+const FULL=[bx[0]-3,bx[1]-3,bx[2]-bx[0]+6,bx[3]-bx[1]+6];
+const STP=D.states.map(s=>`<path class="st" d="${s.p.map(pl=>pl.map(r=>'M'+r.map(q=>q.join(',')).join('L')+'Z').join('')).join('')}"/>`).join('');
+function mapSVG(vb,wpx,inner){const sc=vb[2]/wpx;
+const lab=D.states.map(s=>`<text class="uf" x="${s.c[0]}" y="${s.c[1]}" text-anchor="middle" style="font-size:${18*sc}px;stroke-width:${5*sc}px">${s.uf}</text>`).join('');
+const bs=SV.bases.map(b=>`<g><rect x="${b[1]-6*sc}" y="${b[2]-6*sc}" width="${12*sc}" height="${12*sc}" fill="#fff" stroke="#06183a" stroke-width="${2*sc}" transform="rotate(45 ${b[1]} ${b[2]})"/><text x="${b[1]+11*sc}" y="${b[2]+(b[0].startsWith('Santa')?18:-8)*sc}" style="font-size:${16*sc}px;font-weight:800;paint-order:stroke;stroke:#06183a;stroke-width:${5*sc}px" fill="#fff">${esc(b[0].replace(/ \(..\)/,''))}</text></g>`).join('');
+return `<svg viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet">${STP}${lab}${inner(sc)}${bs}</svg>`}
+function vbOf(pts,min,ar){if(!pts.length)return FULL;const b=pts.reduce((b,p)=>[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])],[1e9,1e9,-1e9,-1e9]);let w=Math.max(b[2]-b[0],min)*1.6,h=Math.max(b[3]-b[1],min)*1.6;if(w/h<ar)w=h*ar;else h=w/ar;return[(b[0]+b[2])/2-w/2,(b[1]+b[3])/2-h/2,w,h]}
+
+/* slides */
+const S=[];
+const SEG=20;const add=(sec,dur,html)=>S.push({sec,dur:sec==='Cronograma'?30:SEG,html});
+const W=O.filter(o=>o.f<=2);
+const T=W.reduce((s,o)=>s+o.s.t,0),TC=W.reduce((s,o)=>s+o.s.tc,0);
+const nowN=O.filter(o=>NOW.has(o.mes)).length;
+const MES=[...new Set(O.map(o=>o.fm))].sort();
+const byM=m=>O.filter(o=>o.fm===m).sort((a,b)=>a.pr.localeCompare(b.pr)||b.s.t-a.s.t);
+
+/* 1. visão geral */
+{const pins=sc=>O.map(o=>{const r=Math.max(8,Math.min(26,6+Math.sqrt(o.s.mw||80)*0.5))*sc;const hot=NOW.has(o.mes);return `${hot?`<circle cx="${o.xy[0]}" cy="${o.xy[1]}" r="${r+5*sc}" fill="none" stroke="#f5b301" stroke-width="${4*sc}"/>`:''}<circle cx="${o.xy[0]}" cy="${o.xy[1]}" r="${r}" fill="${F[o.f][1]}" fill-opacity=".9" stroke="#fff" stroke-width="${1.5*sc}"/>${o.pr==='A'?`<text x="${o.xy[0]+r+6*sc}" y="${o.xy[1]+6*sc}" style="font-size:${18*sc}px;font-weight:700;paint-order:stroke;stroke:#0a1f48;stroke-width:${5*sc}px" fill="#fff">${esc(o.t)}</text>`:''}`}).join('');
+const fr=[1,2,3,4].map(f=>{const os=O.filter(o=>o.f===f);const t=os.reduce((s,o)=>s+o.s.t,0),tc=os.reduce((s,o)=>s+o.s.tc,0);return `<div class="kv" style="border-top:8px solid ${F[f][1]}"><b>${os.length}</b><span style="color:var(--ink);font-weight:700;font-size:21px">${F[f][0]}</span><span>${f<=2?`${num(t)} torres · ${pct(t?tc/t:null)} já atendidas`:'sem torres: içamento de equipamentos'}</span></div>`}).join('');
+add('Visão geral',20,`<div><div class="ey">Wind · Nordeste · 2027</div><h1 class="t1">${O.length} oportunidades no Nordeste, ${nowN} para atacar até janeiro<small>Quatro frentes de demanda, o mês certo para prospectar, quantas torres cada oportunidade tem e quanto delas a Cordeiro já atende.</small></h1></div>
+<div class="row grow" style="min-height:0"><div class="map" style="width:820px">${mapSVG(FULL,820,pins)}<div class="lg">${[1,2,3,4].map(f=>`<span><i style="background:${F[f][1]}"></i>${F[f][0]}</span>`).join('')}<span><i style="background:transparent;border:3px solid var(--amb)"></i>Prospectar já</span></div></div>
+<div class="grow" style="display:flex;flex-direction:column;gap:18px"><div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[[O.length,'oportunidades em 4 frentes'],[num(W.reduce((s,o)=>s+o.s.n,0)),'parques eólicos'],[num(T),'torres (aerogeradores)'],[pct(TC/T),'das torres já atendidas pela Cordeiro','g'],[num(W.reduce((s,o)=>s+o.s.mw,0)/1000,1)+' GW','de potência'],[nowN,'para prospectar até jan/27','hot']].map(k=>`<div class="kv ${k[2]||''}"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
+<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">${fr}</div></div></div>`)}
+
+/* 2. cronograma */
+{const cols=MES.map(m=>{const os=byM(m);const t=os.reduce((s,o)=>s+o.s.t,0);const now=m<='2027-02';
+return `<div class="col ${now?'now':''}"><h3>${ML[m]}${now?' <span class="pill" style="background:var(--amb);color:#1b1400;vertical-align:middle">faturar</span>':''}<small><b>${os.length}</b> oportunidade${os.length>1?'s':''} · <b>${num(t)}</b> torres</small></h3>
+${os.map(o=>`<div class="chip" style="--c:${F[o.f][1]}"><b>${esc(o.t)}</b><small>${F[o.f][0].split(' ')[0]} · prior. ${o.pr} · ${ligar(o)}</small>${o.f<=2?`<div class="m">${num(o.s.t)} torres · ${o.s.tc?`<em>${pct(o.s.pc)} Cordeiro</em>`:'<span class="no">tudo novo</span>'}</div><div class="pb"><i style="width:${(o.s.pc||0)*100}%"></i></div>`:`<div class="m">${o.s.n} ativos · sem torres</div>`}</div>`).join('')}</div>`}).join('');
+add('Cronograma',30,`<div class="row" style="align-items:flex-end"><div><div class="ey">Cronograma 2027 · mês provável de faturamento</div><h1 class="t1">Quando faturar, mês a mês</h1></div><div class="lg" style="margin-left:auto;display:flex;gap:22px;font-size:18px;color:var(--mute)">${[1,2,3,4].map(f=>`<span><i style="background:${F[f][1]};border-radius:3px"></i>${F[f][0]}</span>`).join('')}<span><i style="background:var(--grn);border-radius:3px"></i>% das torres já atendidas</span></div></div>
+<div class="tl" style="grid-template-columns:repeat(${MES.length},minmax(0,1fr))">${cols}</div>`)}
+
+/* 3. cada mês: empresas + detalhe */
+const oemOf=o=>D.oems.find(e=>e.ops.some(x=>x[0]===o.id));
+function card(o){const s=o.s;const e=oemOf(o);
+return `<div class="card" style="--c:${F[o.f][1]}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${prP(o.pr)}<span class="tag" style="color:${F[o.f][1]}">${F[o.f][0]}</span>${o.cli?`<span class="tag" style="color:var(--grn)">${esc(o.cliT)}</span>`:'<span class="tag" style="color:var(--amb)">conta nova</span>'}</div>
+<h2>${esc(o.t)}</h2><div class="sub">${esc(o.sub)} · ${esc(o.uf)}</div>
+<dl><dt>Dono</dt><dd>${esc(o.dono)}</dd><dt>Contrata</dt><dd>${esc(o.quem)}</dd><dt>Situação</dt><dd>${esc(o.sit)}</dd><dt>Janela</dt><dd>${esc(o.jan)}</dd><dt>Prospectar</dt><dd>${ligar(o)} · faturar em ${ML[o.fm]}</dd></dl>
+<div class="tw">${o.f<=2?`<div><b>${num(s.t)}</b><span>torres · ${s.n} parques</span></div><div><b style="color:var(--grn)">${pct(s.pc)}</b><span>atendidas (${num(s.tc)})</span></div><div><b style="color:var(--amb)">${num(s.t-s.tc)}</b><span>torres novas</span></div>`:`<div><b>${s.n}</b><span>ativos (sem torres)</span></div>`}</div>
+<div class="act"><b>Ação sugerida</b>${esc(o.acao)}</div></div>`}
+function detail(o){const s=o.s,isP=o.f<=2,e=oemOf(o);
+const pts=s.p.filter(r=>r[13]).map(r=>r[13]);const vb=vbOf(pts,14,560/600);
+const dots=sc=>s.p.filter(r=>r[13]).map(r=>`<circle cx="${r[13][0]}" cy="${r[13][1]}" r="${(r[14]?6:8)*sc}" fill="${r[12]==='SIM'?'#35c46f':F[o.f][1]}" fill-opacity="${r[14]?.45:.95}" stroke="#fff" stroke-width="${1.2*sc}"/>`).join('');
+const nv=s.p.filter(r=>r[12]!=='SIM').sort((a,b)=>(a[24]||9)-(b[24]||9)||(b[23]||0)-(a[23]||0)||tw(b)-tw(a));
+const ja=s.p.filter(r=>r[12]==='SIM');
+const uf={};s.p.forEach(p=>{const u=p[3]||'—';(uf[u]=uf[u]||{n:0,t:0});uf[u].n++;uf[u].t+=isP?tw(p):1});const UL=Object.entries(uf).sort((a,b)=>b[1].t-a[1].t).slice(0,8);const umx=Math.max(...UL.map(x=>x[1].t),1);
+const cc={};let ct=0;s.p.forEach(p=>{if(p[19]){const w=tw(p)||1;cc[p[19]]=(cc[p[19]]||0)+w;ct+=w}});const tm=Math.max(0,...s.p.map(p=>p[16]||0));
+const kp=isP?[[s.n,'parques'],[num(s.t),'torres (aerogeradores)'],[num(s.mw,0),'MW'],[pct(s.pc),'das torres já atendidas','g'],[num(s.t-s.tc),'torres novas para a Cordeiro','hot']]:[[s.n,'ativos'],[esc(o.uf),'UF'],[ML[o.fm],'mês de faturar'],[ML[o.mes],'mês de prospectar','hot']];
+const mid=isP?`<div class="pan"><h3>Atendimento Cordeiro</h3><div class="split">${s.tc?`<span style="width:${Math.max(s.pc*100,9)}%;background:var(--grn);color:#04210f">${pct(s.pc)}</span>`:''}<span style="flex:1;background:#2f6fe0">${pct(1-(s.pc||0))} novas</span></div><div class="sl"><span>${num(s.tc)} torres em ${s.cli} parque${s.cli===1?'':'s'} já clientes</span><span>${num(s.t-s.tc)} torres em ${s.n-s.cli} parques novos</span></div>
+${ja.length?`<p style="margin:12px 0 0;font-size:17px;color:var(--mute)"><b style="color:var(--grn)">Já atende:</b> ${esc(ja.slice(0,5).map(r=>r[0]).join(', '))}${ja.length>5?` e mais ${ja.length-5}`:''}</p>`:`<p style="margin:12px 0 0;font-size:17px;color:var(--mute)">${o.f===1?`Obra nova: quem contrata o içamento é o fabricante${o.contr?` (${esc(o.contr)})`:''}.`:'Nenhum parque deste grupo faturou com a Cordeiro nos últimos 24 meses.'}</p>`}</div>
+<div class="pan"><h3>Que guindaste cada torre pede</h3>${ct?`<div class="cbar">${CL.filter(k=>cc[k]).map(k=>`<span style="width:${cc[k]/ct*100}%;background:${CC[k]}"></span>`).join('')}</div><div class="cl">${CL.filter(k=>cc[k]).map(k=>`<span><i style="background:${CC[k]}"></i>${k}: <b>${num(cc[k])}</b> torres</span>`).join('')}<span style="color:var(--mute)">Torre mais alta: ${num(tm)} m</span></div>`:'<p style="font-size:17px;color:var(--mute)">Sem dado de torre no SIGEL.</p>'}</div>
+<div class="pan grow"><h3>Torres por UF</h3><div class="ufb">${UL.map(([u,v])=>`<b>${esc(u)}</b><div class="bb" style="width:${Math.max(4,v.t/umx*100)}%"></div><span>${v.n} parques · ${num(v.t)} torres</span>`).join('')}</div></div>`
+:`<div class="pan"><h3>Por que agora</h3><p style="margin:0;font-size:22px">${esc(o.why)}</p></div><div class="pan"><h3>Dono e quem contrata</h3><p style="margin:0;font-size:21px">${esc(o.dono)}<br><span style="color:var(--mute)">${esc(o.quem)} · ${esc(o.rel)}</span></p></div><div class="pan grow"><h3>Ativos por UF</h3><div class="ufb">${UL.map(([u,v])=>`<b>${esc(u)}</b><div class="bb" style="width:${Math.max(4,v.t/umx*100)}%;background:${F[o.f][1]}"></div><span>${v.n}</span>`).join('')}</div></div>`;
+const rows=isP?nv.slice(0,12).map(p=>`<tr><td>${p[24]?`<span class="od o${p[24]}">${p[24]}º</span>`:'—'}</td><td><b>${esc(p[0])}</b><small>${esc(p[15])} · ${esc(p[4])}</small></td><td class="n">${p[7]!=null&&p[7]!==''?num(p[7],0)+' anos':esc(String(p[5]).replace('Construção não iniciada','a iniciar'))}</td><td class="n">${num(tw(p))}</td><td class="n">${p[22]?esc(p[22].replace(/ \(..\)/,''))+'<small>'+num(p[21])+' km</small>':'—'}</td></tr>`).join('')
+:s.p.slice(0,12).map(p=>`<tr><td></td><td><b>${esc(p[0])}</b><small>${esc(p[15])}</small></td><td>${esc(p[3])}</td><td>${esc(p[5])}</td><td class="n">${p[22]?esc(p[22].replace(/ \(..\)/,''))+'<small>'+num(p[21])+' km</small>':'—'}</td></tr>`).join('');
+return `<div class="dh"><div><div class="ey" style="color:${F[o.f][1]}">${F[o.f][0]} · faturar em ${MF[o.fm]||ML[o.fm]}</div><h1 class="t1">${esc(o.t)}<small>${esc(o.sub)} · ${esc(o.mun)} · ${esc(o.uf)}</small></h1></div><div class="meta">${prP(o.pr)}<span>${ligar(o)}</span></div></div>
+<div class="kpis" style="grid-template-columns:repeat(${kp.length},minmax(0,1fr))">${kp.map(k=>`<div class="kv ${k[2]||''}" style="padding:12px 20px"><b style="font-size:46px">${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
+<div class="dgrid"><div class="map">${mapSVG(vb,560,dots)}<div class="lg">${isP?`<span><i style="background:#35c46f"></i>Já atendido</span><span><i style="background:${F[o.f][1]}"></i>Novo</span>`:`<span><i style="background:${F[o.f][1]}"></i>Ativo</span>`}<span><i style="background:#fff;border-radius:2px;transform:rotate(45deg)"></i>Base</span></div></div>
+<div style="display:flex;flex-direction:column;gap:16px;min-height:0">${mid}</div>
+<div style="display:flex;flex-direction:column;gap:16px;min-height:0"><div class="pan grow" style="overflow:hidden" data-tot="${isP?nv.length:s.n}" data-u="${isP?'parques':'ativos'}"><h3>${isP?(o.f===1?'Parques da obra por ordem de prospecção':'Novas oportunidades: parques que ainda não são clientes'):'Ativos'}</h3><table><thead><tr><th>${isP?'Ordem':''}</th><th>${isP?'Parque':'Ativo'}</th><th class="${isP?'n':''}">${isP?'Idade':'UF'}</th><th class="${isP?'n':''}">${isP?'Torres':'Fase'}</th><th class="n">Base</th></tr></thead><tbody>${rows}</tbody></table><p class="more" style="margin:10px 0 0;font-size:16px;color:var(--mute)"></p></div>
+<div class="act"><b>Ação sugerida</b>${esc(o.acao)}</div></div></div>`}
+MES.forEach(m=>{const os=byM(m);const n=os.length;const t=os.reduce((s,o)=>s+o.s.t,0),tc=os.reduce((s,o)=>s+o.s.tc,0);
+const pg=[];for(let i=0;i<n;i+=3)pg.push(os.slice(i,i+3));
+pg.forEach((L,k)=>add(ML[m],22,`<div class="row" style="align-items:flex-end"><div><div class="ey">${m<='2027-02'?'Faturar nos próximos 60 dias':'Prospectar 2 a 3 meses antes'}${pg.length>1?` · empresas ${k*3+1}–${k*3+L.length} de ${n}`:''}</div><h1 class="t1">${MF[m]} de 2027: ${n} oportunidade${n>1?'s':''}${t?`, ${num(t)} torres`:''}</h1></div><div style="margin-left:auto;font-size:22px;color:var(--mute);text-align:right">${t?`<b style="color:var(--grn);font-size:30px">${pct(tc/t)}</b> das torres já atendidas<br><b style="color:var(--amb);font-size:30px">${num(t-tc)}</b> torres novas`:''}</div></div>
+<div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">${L.map(card).join('')}</div>`));
+os.forEach(o=>add(ML[m],18,detail(o)))});
+
+/* 4. frota (item 5) */
+{const FR=[["SGI8A81","GT800 Zoomlion ZAT8000V",800,"Dom Inocêncio (ou Esquina)"],["NFC2268","GT600 Terex CC 2800-1 (esteira)",600,"Esquina do Vento"],["SFS9C48","GT500 Liebherr LTM 1500-8.1",500,"Tianguá III"],["OAH8772","GT500 Terex AC500-2",500,"O&M Neoenergia"],["SAO0D55","GT500 Demag AC500-8",500,"O&M Auren"],["MTY3038","GT220 Grove GMK 5220",220,"Dom Inocêncio"],["OCZ2J52","GT220 Grove GMK 5220",220,"Esquina do Vento"],["SGD4D14","GT160 Sany 160T",160,"Tianguá III"],["OIM7138","GT75 Sany STC75",75,"Dom Inocêncio"],["MTA8D54","GT70 XCMG QY70K",70,"Esquina do Vento"]];
+const DM=[["dominocencio","Sim","GT800 + GT220 + GT75 + 3 cavalos + comboio","Torre de 120 m e turbina de 4,2 MW pedem guindaste de 600–800 t. A GT800 livre cobre o içamento principal e a GT220 faz a pré-montagem."],["auren","Sim","GT500 Demag AC500-8","91 dos 93 parques com dado têm torre de cerca de 80 m, que cabe na GT500."],["esquina","Parcial","GT600 de esteira + GT220 + GT70 + 5 cavalos","Torre de 125 m: a GT600 trabalha no limite. O ideal é a GT800, indicada para Dom Inocêncio."],["tiangua","Parcial","GT500 Liebherr + GT160","Torre de 120 m pede 600–800 t. A GT500 serve só para pré-montagem; o principal seria a GT800, já alocada."],["neoenergia","Parcial","GT500 Terex AC500-2","17 dos 29 parques cabem na GT500. Os outros 12 pedem 500–800 t, e não sobra auxiliar livre."],["enel","Parcial","GT500 nos parques de até ~85 m","22 parques cabem na GT500. Outros 29 pedem 600–800 t, e a GT600 e a GT800 estão nas montagens."],["cajuina","Não","Só apoio e auxiliar","Nordex de 5,6 MW em torre de 120 m pede guindaste acima de 800 t. A frota não tem esse porte."],["sentose","Não","Só auxiliares","Goldwind de 8 MW pede guindaste de 1.000 t ou mais. A frota não tem esse porte."],["se_ce","Não","Nada livre além de 1 cavalo","Transformadores pedem 160–220 t. A GT160 e as duas GT220 estão nas montagens."]];
+const SC={'Sim':['#35c46f','Atende'],'Parcial':['#e5b000','Atende em parte'],'Não':['#f0505b','Não atende']};
+add('Frota jan',30,`<div class="row" style="align-items:flex-end"><div><div class="ey">Item 5 · frota Wind livre em janeiro/27</div><h1 class="t1">O que a frota de janeiro atende<small>10 guindastes de 70 a 800 t, 14 cavalos mecânicos e 1 comboio livres</small></h1></div>
+<div class="kpis" style="margin-left:auto;grid-template-columns:repeat(4,170px)">${[[10,'guindastes livres'],[14,'cavalos mecânicos'],[2,'demandas atendidas por completo','g'],[3,'sem máquina na frota']].map(k=>`<div class="kv ${k[2]||''}" style="padding:12px 16px"><b style="font-size:44px${k[1].startsWith('sem')?';color:var(--red)':''}">${k[0]}</b><span style="font-size:16px">${k[1]}</span></div>`).join('')}</div></div>
+<div class="alert"><b>Conflito de frota:</b> Esquina do Vento (torre de 125 m) e Dom Inocêncio (torre de 120 m) pedem a GT800, e só há uma livre. Decidir qual obra recebe a GT800 antes de fechar as duas propostas.</div>
+<div class="row grow" style="min-height:0"><div class="dms grow">${DM.map(d=>{const o=O.find(x=>x.id===d[0]);const c=SC[d[1]];return `<div class="dm" style="--c:${c[0]}"><h3>${esc(o?o.t:d[0])}<span>${c[1]}</span></h3><div class="fr">${esc(d[2])}</div><p>${esc(d[3])}</p></div>`}).join('')}</div>
+<div class="pan fit" style="width:520px;overflow:hidden"><h3>Guindastes livres e alocação sugerida</h3><table><tbody>${FR.map(f=>`<tr><td class="n" style="font-weight:800;font-size:20px">${f[2]} t</td><td><b>${esc(f[1])}</b><small>${esc(f[0])}</small></td><td style="font-size:16px">${esc(f[3])}</td></tr>`).join('')}</tbody></table></div></div>`)}
+
+/* 5. service (item 6) */
+{const P=SV.parks;const AF=[['0–9 anos',a=>a<10,'#8fb3ef','Em garantia ou saindo dela: manutenção ainda com o fabricante.'],['10–19 anos',a=>a>=10&&a<20,'#2f6fe0','Fora da garantia: o dono contrata a manutenção. Alvo principal do service.'],['20 anos ou mais',a=>a>=20,'#f0505b','Fim de vida: grandes reparos e repotenciação.']];
+const DF=[['até 150 km',d=>d<=150,'#35c46f'],['150–300 km',d=>d>150&&d<=300,'#e5b000'],['300–500 km',d=>d>300&&d<=500,'#f07b2a'],['acima de 500 km',d=>d>500,'#9aa3b5']];
+const ageOf=a=>a==null||isNaN(+a)?-1:AF.findIndex(f=>f[1](+a));
+const tor=L=>L.reduce((s,p)=>s+(p[9]||0),0);const TT=tor(P);
+const hb=[];for(let y=0;y<=20;y++){const L=P.filter(p=>p[6]!=null&&(y<20?Math.floor(p[6])===y:p[6]>=20));hb.push([y,tor(L),L.length])}const hmx=Math.max(...hb.map(h=>h[1]));
+const GF=[['Em garantia','até 5 anos',a=>a<5,'#8fb3ef'],['Saindo da garantia','5 a 10 anos',a=>a>=5&&a<10,'#4f8dff'],['Pós-garantia (O&M)','10 a 15 anos',a=>a>=10&&a<15,'#2f5fc0'],['Repotenciação','15 anos ou mais',a=>a>=15,'#f0505b']];
+const gar=GF.map(g=>{const L=P.filter(p=>p[6]!=null&&g[2](p[6]));return[g,L.length,tor(L)]});
+add('Service',30,`<div class="row" style="align-items:flex-end"><div><div class="ey">Item 6 · Service: idade dos parques em operação no Nordeste</div><h1 class="t1">Visão macro da idade das torres<small><b class="sim">${pct(tor(P.filter(p=>p[6]>=10&&p[6]<20))/TT)}</b> das torres estão em parques de 10 a 19 anos, fora da garantia: o dono contrata troca de pás, gearbox e gerador</small></h1></div>
+<div class="kpis" style="margin-left:auto;grid-template-columns:repeat(4,190px)">${[[num(P.length),'parques em operação'],[num(TT),'torres (aerogeradores)'],[num(Math.round(P.reduce((s,p)=>s+(p[15]||0),0))),'MW instalados'],[num(P.filter(p=>p[7]<=150).length),'a até 150 km de uma base','g']].map(k=>`<div class="kv ${k[2]||''}" style="padding:12px 16px"><b style="font-size:44px">${k[0]}</b><span style="font-size:16px">${k[1]}</span></div>`).join('')}</div></div>
+<div class="row grow" style="min-height:0"><div class="pan grow" style="display:flex;flex-direction:column"><h3>Torres por idade do parque (anos de operação)</h3><div class="grow" style="min-height:0"><div class="hist">${hb.map(h=>`<div><em>${h[1]?num(h[1]):''}</em><i style="height:${h[1]/hmx*82}%;background:${AF[ageOf(h[0])][2]}"></i><span>${h[0]===20?'20+':h[0]}</span></div>`).join('')}</div></div></div>
+<div style="width:700px;display:flex;flex-direction:column;gap:14px"><div class="pan"><h3>Fase de garantia (torres)</h3><div class="gar">${gar.map(([g,n,t])=>`<div style="background:${g[3]}"><b>${num(t)}</b><span>${g[0]}<br>${g[1]}<br>${n} parques · ${pct(t/TT)}</span></div>`).join('')}</div><div class="seg" style="height:12px">${gar.map(([g,n,t])=>`<span style="width:${t/TT*100}%;background:${g[3]}"></span>`).join('')}</div></div>
+</div></div>
+<div class="ages">${AF.map((a,i)=>{const x=P.filter(p=>ageOf(p[6])===i);const t=tor(x);const seg=DF.map(d=>[d,x.filter(p=>d[1](p[7])).length]);return `<div class="age" style="--c:${a[2]};border-top-color:${a[2]}"><h3>${a[0]}</h3><div class="big">${num(x.length)} <small>parques · ${num(t)} torres (${pct(t/TT)})</small></div><div class="seg">${seg.filter(s=>s[1]).map(s=>`<span style="width:${s[1]/(x.length||1)*100}%;background:${s[0][2]}"></span>`).join('')}</div><p>${seg.filter(s=>s[1]).map(s=>`${s[0][0]}: ${s[1]}`).join(' · ')}</p><p style="color:var(--ink)">${a[3]}</p></div>`}).join('')}</div>`);
+
+const R=km=>km/1.3/111.2*9.6;const VB=vbOf(P.filter(p=>p[0]>=bx[0]&&p[0]<=bx[2]&&p[1]>=bx[1]&&p[1]<=bx[3]).map(p=>[p[0],p[1]]),10,900/716);
+const dots=sc=>SV.bases.map(b=>`<circle cx="${b[1]}" cy="${b[2]}" r="${R(150)}" fill="rgba(53,196,111,.08)" stroke="#35c46f" stroke-width="${2*sc}" stroke-dasharray="${6*sc} ${5*sc}"/><circle cx="${b[1]}" cy="${b[2]}" r="${R(300)}" fill="none" stroke="#35c46f" stroke-opacity=".45" stroke-width="${2*sc}" stroke-dasharray="${6*sc} ${5*sc}"/>`).join('')+P.slice().sort((a,b)=>(a[6]||0)-(b[6]||0)).map(p=>{const a=ageOf(p[6]);const r=p[9]?Math.max(4,Math.min(12,Math.sqrt(p[9])*1.7)):4;return `<circle cx="${p[0]}" cy="${p[1]}" r="${r*sc}" fill="${a<0?'#9aa3b5':AF[a][2]}" fill-opacity=".85" stroke="#06183a" stroke-width="${.6*sc}"/>`}).join('');
+const m={};P.forEach(p=>{const g=m[p[3]]||(m[p[3]]={g:p[3],n:0,t:0,ia:0,ic:0,b:{},d:[],cl:false});g.n++;g.t+=p[9]||0;if(p[6]!=null){g.ia+=p[6];g.ic++}g.b[p[8]]=(g.b[p[8]]||0)+1;g.d.push(p[7]);if(p[11]==='SIM')g.cl=true});
+const GL=Object.values(m).sort((a,b)=>b.t-a.t||b.n-a.n).slice(0,13);
+add('Service',30,`<div><div class="ey">Item 6 · Service: onde estão os parques e quem são os donos</div><h1 class="t1">Idade dos parques e distância das bases</h1></div>
+<div class="row grow" style="min-height:0"><div class="map" style="width:900px">${mapSVG(VB,900,dots)}<div class="lg">${AF.map(a=>`<span><i style="background:${a[2]}"></i>${a[0]}</span>`).join('')}<span><i style="background:transparent;border:2px dashed var(--grn)"></i>150 e 300 km por estrada</span></div></div>
+<div class="pan grow" style="overflow:hidden"><h3>Maiores grupos em torres</h3><table><thead><tr><th>Grupo</th><th class="n">Parques</th><th class="n">Torres</th><th class="n">Idade média</th><th>Base</th><th>Cliente</th></tr></thead><tbody>${GL.map(g=>{const b=Object.entries(g.b).sort((a,b)=>b[1]-a[1])[0][0];const d=g.d.sort((a,b)=>a-b)[Math.floor(g.d.length/2)];const ia=g.ic?g.ia/g.ic:null;return `<tr><td><b>${esc(g.g)}</b></td><td class="n">${g.n}</td><td class="n">${num(g.t)}</td><td class="n"><span style="color:${ia==null?'inherit':AF[ageOf(ia)][2]};font-weight:800">${ia==null?'—':num(ia,1)+' anos'}</span></td><td style="white-space:nowrap">${esc(b.replace(/ \(..\)/,''))} <small style="display:inline">${num(d)} km</small></td><td>${g.cl?'<span class="sim">Sim</span>':'Não'}</td></tr>`}).join('')}</tbody></table></div></div>`)}
+
+/* motor */
+const main=$('slides');main.innerHTML=S.map((s,i)=>`<section class="slide" data-i="${i}">${s.html}</section>`).join('');
+const els=[...main.children];
+const trim=()=>els.forEach(s=>s.querySelectorAll('.pan.grow,.pan.fit').forEach(p=>{const tb=p.querySelector('tbody'),uf=p.querySelector('.ufb'),mo=p.querySelector('.more');const tot=+p.dataset.tot||0;
+const say=()=>{if(mo&&tb){const r=tot-tb.rows.length;mo.textContent=r>0?`e mais ${r} ${p.dataset.u}`:''}};say();
+while(p.scrollHeight>p.clientHeight+2){if(tb&&tb.rows.length>2)tb.deleteRow(-1);else if(uf&&uf.children.length>3)for(let j=0;j<3;j++)uf.lastElementChild.remove();else{if(uf)p.style.display='none';break}say()}}));
+trim();if(document.fonts)document.fonts.ready.then(trim);
+const secs=[...new Set(S.map(s=>s.sec))];
+$('nav').innerHTML=secs.map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join('');
+const navB=[...$('nav').children];navB.forEach(b=>b.onclick=()=>go(S.findIndex(s=>s.sec===b.dataset.s)));
+let cur=-1,tmr=null,paused=false,t0=0;
+function go(i){cur=(i+S.length)%S.length;els.forEach((e,k)=>e.classList.toggle('on',k===cur));const s=S[cur];navB.forEach(b=>b.classList.toggle('on',b.dataset.s===s.sec));$('sect').textContent=s.sec;$('cnt').textContent=`${cur+1} / ${S.length}`;t0=performance.now();clearTimeout(tmr);if(!paused)tmr=setTimeout(()=>go(cur+1),s.dur*1000)}
+function tick(){const s=S[cur];if(s&&!paused)$('bar').style.width=Math.min(100,(performance.now()-t0)/(s.dur*10))+'%';requestAnimationFrame(tick)}
+function pause(v){paused=v;$('pp').textContent=v?'Continuar':'Pausar';if(v)clearTimeout(tmr);else go(cur)}
+$('pp').onclick=()=>pause(!paused);
+$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);else if(e.key===' '){e.preventDefault();pause(!paused)}else if(e.key==='f'||e.key==='F')$('fs').click()});
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener('resize',fit);fit();
+function clock(){const d=new Date();$('clock').innerHTML=`${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}<small>${d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'})}</small>`}
+clock();setInterval(clock,15000);
+go(0);tick();
+}
+</script>
+</body>
+</html>

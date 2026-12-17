@@ -317,6 +317,22 @@ A TV de obras fica em `chrome --kiosk http://<ip-do-computador>:8502/tv`. O Obra
 API aberta, então a fonte continua sendo o HTML exportado do painel de obras. Os nomes das obras aparecem
 mascarados, como na fonte.
 
+### Painel TV Wind Nordeste (`/wind`)
+
+Slides em tela cheia para a TV, no mesmo app do Radar (link "Painel TV Wind Nordeste" no topo do
+painel, ou `http://<servidor>:8501/wind`). Mostra a visão geral, o cronograma de 2027 (30 s), as
+empresas de cada mês e o detalhe de cada oportunidade (torres, % já atendido pela Cordeiro e parques
+novos), a frota Wind de janeiro e a idade dos parques em operação (20 s por slide). Setas mudam de
+slide, espaço pausa, F abre tela cheia.
+
+Os dados ficam em `radar/wind_dados.json`, gerado a partir do relatório Wind Nordeste. Como o
+repositório é público, o script tira o faturamento do Protheus (valores em R$), os CNPJs e as razões
+sociais das SPEs, e para com erro se sobrar algum. Para atualizar com uma versão nova do relatório:
+
+```bash
+.venv\Scripts\python.exe scripts\atualizar_wind_tv.py "caminho\Relatorio_Wind_Nordeste-V4.html"
+```
+
 ### Imagens das notícias
 
 Em cada coleta, cada notícia nova recebe até 2 imagens, salvas em `static/imagens/` e registradas
