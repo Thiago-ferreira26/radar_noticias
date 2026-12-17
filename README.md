@@ -325,6 +325,10 @@ empresas de cada mês e o detalhe de cada oportunidade (torres, % já atendido p
 novos), a frota Wind de janeiro e a idade dos parques em operação (20 s por slide). Setas mudam de
 slide, espaço pausa, F abre tela cheia.
 
+Ele também é um **app próprio** no Streamlit Community Cloud, só com os slides: *Create app* → repositório
+`radar_noticias`, branch `main`, **Main file path `wind_tv.py`**. Não precisa de Secrets (não usa banco).
+Localmente: `.venv\Scripts\python.exe -m streamlit run wind_tv.py --server.port 8505`.
+
 Os dados ficam em `radar/wind_dados.json`, gerado a partir do relatório Wind Nordeste. Como o
 repositório é público, o script tira o faturamento do Protheus (valores em R$), os CNPJs e as razões
 sociais das SPEs, e para com erro se sobrar algum. Para atualizar com uma versão nova do relatório:
