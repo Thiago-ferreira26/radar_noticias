@@ -243,7 +243,7 @@ add('Service',30,`<div><div class="ey">Item 6 · Service: onde estão os parques
 const main=$('slides');main.innerHTML=S.map((s,i)=>`<section class="slide" data-i="${i}">${s.html}</section>`).join('');
 const els=[...main.children];
 const trim=()=>els.forEach(s=>s.querySelectorAll('.pan.grow,.pan.fit').forEach(p=>{const tb=p.querySelector('tbody'),uf=p.querySelector('.ufb'),mo=p.querySelector('.more');const tot=+p.dataset.tot||0;
-const say=()=>{if(mo&&tb){const r=tot-tb.rows.length;mo.textContent=r>0?`e mais ${r} ${p.dataset.u}`:''}};say();
+const say=()=>{if(mo&&tb){const r=tot-tb.rows.length;mo.textContent=r>0?`e mais ${r} ${r===1?p.dataset.u.replace(/s$/,''):p.dataset.u}`:''}};say();
 while(p.scrollHeight>p.clientHeight+2){if(tb&&tb.rows.length>2)tb.deleteRow(-1);else if(uf&&uf.children.length>3)for(let j=0;j<3;j++)uf.lastElementChild.remove();else{if(uf)p.style.display='none';break}say()}}));
 trim();if(document.fonts)document.fonts.ready.then(trim);
 const secs=[...new Set(S.map(s=>s.sec))];

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel TV Mineração Norte e Sudeste</title>
+<meta name="claude:search" content="Painel para TV em modo apresentação que gira sozinho entre slides: cronograma mês a mês das oportunidades de mineração no Pará e no Sudeste, cartões das empresas de cada mês, detalhe de cada oportunidade com ativos e percentual de clientes, frota de guindastes de janeiro e pipeline de projetos por prazo. Fundo azul escuro, letras grandes, mapas e barras. Também chamado de modo TV ou kiosk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#06183a;--p:#0c2350;--p2:#112d63;--line:#21407a;--ink:#f3f6ff;--mute:#a3b5d8;--blue:#4f8dff;--amb:#f5b301;--grn:#35c46f;--red:#f0505b;--f1:#4f8dff;--f2:#22c3d6;--f3:#a78bfa;--f4:#9aa3b5}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#020a1c;overflow:hidden}
+body{color:var(--ink);font:24px/1.35 Inter,system-ui,sans-serif}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:var(--bg);transform-origin:center;overflow:hidden}
+h1,h2,h3,.kv b,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;margin:0;line-height:1.05}
+header{position:absolute;inset:0 0 auto 0;height:96px;display:flex;align-items:center;gap:28px;padding:0 56px;border-bottom:1px solid var(--line);background:#051430}
+.brand{font-size:21px;color:var(--mute)}.brand b{color:var(--ink);font-size:24px;margin-right:12px}
+.sect{margin-left:auto;font-size:22px;font-weight:700;color:var(--amb)}
+.clock{font:700 40px/1 "Space Grotesk",sans-serif;text-align:right}.clock small{display:block;font:500 17px Inter,sans-serif;color:var(--mute);margin-top:4px}
+footer{position:absolute;inset:auto 0 0 0;height:74px;display:flex;align-items:center;gap:10px;padding:0 56px;background:#051430;border-top:1px solid var(--line)}
+footer .nav{display:flex;gap:8px;flex:1}
+footer button{font:600 18px Inter,sans-serif;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:30px;padding:8px 18px;cursor:pointer;white-space:nowrap}
+footer button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+footer .ctl{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:18px}
+#bar{position:absolute;left:0;top:-4px;height:4px;background:var(--amb);width:0}
+.slide{position:absolute;left:0;right:0;top:96px;bottom:74px;padding:34px 56px;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;display:flex;flex-direction:column;gap:24px}
+.slide.on{opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){.slide{transition:none}}
+.t1{font-size:52px}.t1 small{display:block;font:500 24px/1.3 Inter,sans-serif;color:var(--mute);margin-top:10px}
+.ey{font-size:20px;font-weight:700;color:var(--amb);margin-bottom:8px}
+.row{display:flex;gap:22px}.grow{flex:1;min-height:0}
+.pan{background:var(--p);border:1px solid var(--line);border-radius:18px;padding:22px 26px}
+.pan>h3{font-size:24px;color:var(--mute);font-family:Inter,sans-serif;font-weight:700;margin-bottom:14px}
+.kpis{display:grid;gap:16px}
+.kv{background:var(--p);border:1px solid var(--line);border-radius:16px;padding:18px 22px}
+.kv b{display:block;font-size:54px}.kv span{display:block;font-size:19px;color:var(--mute);margin-top:6px}
+.kv.hot{background:var(--amb);border-color:var(--amb);color:#1b1400}.kv.hot span{color:#3a2a00}
+.kv.g b{color:var(--grn)}
+.pill{display:inline-block;font-size:16px;font-weight:800;padding:4px 12px;border-radius:20px;white-space:nowrap}
+.pA{background:#2f6fe0;color:#fff}.pB{background:#e5b000;color:#1b1400}.pC{background:#5d6a85;color:#fff}
+.tag{display:inline-block;font-size:16px;font-weight:700;padding:3px 11px;border-radius:20px;border:1px solid currentColor;white-space:nowrap}
+.pb{height:12px;border-radius:8px;background:#22386a;overflow:hidden}.pb i{display:block;height:100%;background:var(--grn)}
+svg text{font-family:Inter,sans-serif}
+.st{fill:#13306a;stroke:#2c4d8e}
+.uf{fill:#7f96c4;font-weight:800;paint-order:stroke;stroke:#13306a}
+/* cronograma */
+.tl{display:grid;gap:16px;flex:1;min-height:0}
+.col{background:var(--p);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.col.now{border-color:var(--amb);box-shadow:inset 0 5px 0 var(--amb)}
+.col h3{font-size:34px}.col h3 small{display:block;font:500 18px Inter,sans-serif;color:var(--mute);margin-top:6px}.col h3 small b{color:var(--ink)}
+.chip{border-radius:12px;padding:12px 14px;background:var(--p2);border-left:8px solid var(--c)}
+.chip b{display:block;font-size:21px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chip small{display:block;font-size:16px;color:var(--mute);margin:2px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .m{font-size:17px}.chip .m em{font-style:normal;color:var(--grn);font-weight:700}.chip .m .no{color:var(--mute)}
+.chip .pb{margin-top:6px;height:8px}
+.hotd{color:var(--amb);font-weight:800}
+.tl.many{gap:10px}.tl.many .col{padding:12px 10px;gap:8px}.tl.many .col h3{font-size:28px}.tl.many .chip{padding:9px 10px}.tl.many .chip b{font-size:17px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.tl.many .chip small,.tl.many .chip .m{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tl.many .chip .pb{margin-top:4px;height:6px}.tl.many .chip small{margin:1px 0 2px}
+footer button{padding:8px 13px}
+.dm h3{flex-direction:column-reverse;align-items:flex-start;gap:4px}
+.mm .pan{padding:16px 20px}.mm .pan>h3{margin-bottom:10px}.cmp td{padding:6px 8px;font-size:16px}
+/* mês */
+.cards{display:grid;gap:20px;flex:1;min-height:0}
+.card{background:var(--p);border:1px solid var(--line);border-radius:18px;padding:22px 24px;display:flex;flex-direction:column;gap:10px;border-top:8px solid var(--c);overflow:hidden}
+.card h2{font-size:34px}.card .sub{font-size:20px;color:var(--mute)}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:4px 0;font-size:19px}.card dt{color:var(--mute)}.card dd{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .tw{display:flex;gap:26px;align-items:flex-end;margin-top:auto}.card .tw b{font:700 40px "Space Grotesk",sans-serif;display:block}.card .tw span{font-size:17px;color:var(--mute)}
+.act{background:#0a1d44;border-left:6px solid var(--amb);border-radius:10px;padding:10px 16px;font-size:19px}.act b{color:var(--amb);display:block;font-size:16px}
+.cards.n5 .card h2{font-size:28px}.cards.n5 .card dl{font-size:17px}.cards.n5 .card .tw b{font-size:32px}.cards.n5 .act{font-size:17px}.cards.n5 dd{-webkit-line-clamp:1}
+/* detalhe */
+.dh{display:flex;align-items:flex-end;gap:30px}
+.dh .t1{font-size:56px}
+.dh .meta{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-size:21px}
+.dgrid{display:grid;grid-template-columns:560px minmax(0,1fr) minmax(0,1.15fr);gap:22px;flex:1;min-height:0}
+.map{background:#0a1f48;border:1px solid var(--line);border-radius:18px;overflow:hidden;position:relative}
+.map svg{width:100%;height:100%;display:block}
+.map .lg{position:absolute;left:14px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:16px;color:var(--mute)}
+.lg i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.split{display:flex;height:54px;border-radius:12px;overflow:hidden;font-weight:800;font-size:20px}
+.split span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.sl{display:flex;justify-content:space-between;font-size:18px;color:var(--mute);margin-top:8px}
+.cbar{display:flex;height:22px;border-radius:8px;overflow:hidden;margin:6px 0 8px}
+.cl{font-size:17px;display:grid;gap:4px}.cl i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px}
+.ufb{display:grid;grid-template-columns:44px 1fr auto;gap:8px 12px;align-items:center;font-size:17px}.ufb .bb{height:14px;border-radius:6px;background:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:18px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:15px;padding:0 8px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid #1a3366;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+td small{display:block;color:var(--mute);font-size:14px}
+.od{display:inline-block;min-width:40px;text-align:center;font-weight:800;border-radius:8px;padding:2px 6px;font-size:16px}
+.o1{background:#2f6fe0}.o2{background:#e5b000;color:#1b1400}.o3{background:#5d6a85}
+/* frota */
+.dms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;flex:1;min-height:0}
+.dm{background:var(--p);border:1px solid var(--line);border-left:10px solid var(--c);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.dm h3{font-size:24px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}.dm h3 span{font:800 16px Inter,sans-serif;color:var(--c);white-space:nowrap}
+.dm p{margin:0;font-size:16px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.dm .fr{font-size:17px;color:var(--ink)}
+.alert{background:#3a1018;border:1px solid var(--red);border-radius:14px;padding:14px 20px;font-size:20px}.alert b{color:#ff8c94}
+/* service */
+.hist{display:flex;align-items:flex-end;gap:6px;height:100%}
+.hist div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:14px;color:var(--mute)}
+.hist i{display:block;width:100%;border-radius:6px 6px 0 0}
+.hist em{font-style:normal;color:var(--ink);font-weight:700;font-size:15px;margin-bottom:4px}
+.ages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.age{background:var(--p);border:1px solid var(--line);border-top:10px solid var(--c);border-radius:16px;padding:18px 22px}
+.age h3{font-size:26px}.age .big{font-size:60px;margin:8px 0 2px}.age .big small{font:500 20px Inter,sans-serif;color:var(--mute)}
+.age p{margin:10px 0 0;font-size:18px;color:var(--mute)}
+.seg{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:12px}
+.gar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.gar div{padding:12px 14px;color:#fff}.gar div:first-child{border-radius:12px 0 0 12px}.gar div:last-child{border-radius:0 12px 12px 0}
+.gar b{display:block;font:700 34px "Space Grotesk",sans-serif}.gar span{font-size:16px}
+.sim{color:var(--grn);font-weight:800}
+</style>
+</head>
+<body>
+<div id="stage">
+<header><div class="brand"><b>Grupo Cordeiro · Mineração</b>Inteligência de Mercado · oportunidades de mineração no Pará e no Sudeste · relatório de 11/12/2026</div><div class="sect" id="sect"></div><div class="clock" id="clock"></div></header>
+<main id="slides"></main>
+<footer><div id="bar"></div><div class="nav" id="nav"></div><div class="ctl"><span id="cnt"></span><button id="pp" title="Pausar ou continuar (barra de espaço)">Pausar</button><button id="fs" title="Tela cheia (tecla F)">Tela cheia</button></div></footer>
+</div>
+<script>
+__NO_TRANSLATE__
+const D=__D__;
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(x,d=0)=>x==null||x===''||isNaN(x)?'—':Number(x).toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=x=>x==null||isNaN(x)?'—':Math.round(x*100)+'%';
+const F={1:['Implantação de projetos','#4f8dff'],2:['Expansão / brownfield','#22c3d6'],3:['Paradas de manutenção','#a78bfa'],4:['Barragens e infraestrutura','#9aa3b5']};
+const UN={N:'Norte (Pará)',S:'Sudeste (MG, ES, SP)'};const UNs={N:'Norte',S:'Sudeste'};
+const ML={'2026-12':'dez/26','2027-01':'jan/27','2027-02':'fev/27','2027-03':'mar/27','2027-04':'abr/27','2027-05':'mai/27','2027-06':'jun/27','2027-07':'jul/27','2027-08':'ago/27','2027-09':'set/27','2027-10':'out/27'};
+const MF={'2027-01':'Janeiro','2027-02':'Fevereiro','2027-03':'Março','2027-04':'Abril','2027-05':'Maio','2027-06':'Junho','2027-07':'Julho','2027-08':'Agosto','2027-09':'Setembro','2027-10':'Outubro'};
+const NOW=new Set(['2026-12','2027-01']);
+const PZ=[['Obra ou marco até 2027',a=>a>0&&a<=2027,'#4f8dff'],['Marco em 2028',a=>a===2028,'#8fb3ef'],['2029 ou depois',a=>a>=2029,'#9aa3b5'],['Operação contínua (paradas)',a=>a===0,'#a78bfa']];
+const DF=[['até 150 km',d=>d<=150,'#35c46f'],['150–300 km',d=>d>150&&d<=300,'#e5b000'],['300–500 km',d=>d>300&&d<=500,'#f07b2a'],['acima de 500 km',d=>d>500,'#9aa3b5']];
+const O=D.opps;
+/* ativo: 0 nome 1 empresa 2 uf 3 local 4 fase 5 marco 6 ano 7 invest 8 cli 9 fonte 10 dist 11 base 12 score 13 ordem 14 xy */
+function stat(o){const a=o.assets,c=a.filter(x=>x[8]==='SIM').length;return{a,n:a.length,c,pc:a.length?c/a.length:null}}
+const relL=(s,o)=>s.pc==null?'—':s.pc>=1?'nova demanda em cliente':s.pc<=0?(o.cli?'cliente do grupo, unidade nova':'conta nova'):'parte em cliente ('+pct(s.pc)+')';
+O.forEach(o=>{o.s=stat(o);if(!o.xy){const p=o.assets.map(a=>a[14]);o.xy=[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length]}});
+const ligar=o=>o.fm<='2027-02'?'<span class="hotd">ligar já</span>':'ligar em '+ML[o.mes];
+const prP=p=>`<span class="pill p${p}">Prioridade ${p}</span>`;
+const bname=b=>b.replace(/.*\((.*)\)/,'$1');
+
+/* mapa base */
+const STP=D.states.map(s=>`<path class="st" d="${s.p.map(pl=>pl.map(r=>'M'+r.map(q=>q.join(',')).join('L')+'Z').join('')).join('')}"/>`).join('');
+function mapSVG(vb,wpx,inner){const sc=vb[2]/wpx;
+const lab=D.states.map(s=>`<text class="uf" x="${s.c[0]}" y="${s.c[1]}" text-anchor="middle" style="font-size:${18*sc}px;stroke-width:${5*sc}px">${s.uf}</text>`).join('');
+const bs=D.bases.map(b=>`<g><rect x="${b[1]-7*sc}" y="${b[2]-7*sc}" width="${14*sc}" height="${14*sc}" fill="#fff" stroke="#06183a" stroke-width="${2*sc}" transform="rotate(45 ${b[1]} ${b[2]})"/><text x="${b[1]+12*sc}" y="${b[2]+20*sc}" style="font-size:${17*sc}px;font-weight:800;paint-order:stroke;stroke:#06183a;stroke-width:${5*sc}px" fill="#fff">${esc(bname(b[0]))}</text></g>`).join('');
+return `<svg viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet">${STP}${lab}${inner(sc)}${bs}</svg>`}
+function vbOf(pts,min,ar){const b=pts.reduce((b,p)=>[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])],[1e9,1e9,-1e9,-1e9]);let w=Math.max(b[2]-b[0],min)*1.3,h=Math.max(b[3]-b[1],min)*1.3;if(w/h<ar)w=h*ar;else h=w/ar;return[(b[0]+b[2])/2-w/2,(b[1]+b[3])/2-h/2,w,h]}
+const AP=O.flatMap(o=>o.assets.map(a=>a[14])).concat(D.bases.map(b=>[b[1],b[2]]));
+
+/* slides */
+const S=[];
+const SEG=20;const add=(sec,dur,html)=>S.push({sec,dur:sec==='Cronograma'?30:SEG,html});
+const NA=O.reduce((s,o)=>s+o.s.n,0),NC=O.reduce((s,o)=>s+o.s.c,0);
+const nowN=O.filter(o=>NOW.has(o.mes)).length;
+const MES=[...new Set(O.map(o=>o.fm))].sort();
+const byM=m=>O.filter(o=>o.fm===m).sort((a,b)=>a.pr.localeCompare(b.pr)||b.s.n-a.s.n);
+
+/* 1. visão geral */
+{const vb=vbOf(AP,30,820/610);
+const pins=sc=>O.map(o=>{const r=Math.max(9,Math.min(24,6+Math.sqrt(o.s.n)*5))*sc;const hot=NOW.has(o.mes);return `${hot?`<circle cx="${o.xy[0]}" cy="${o.xy[1]}" r="${r+5*sc}" fill="none" stroke="#f5b301" stroke-width="${4*sc}"/>`:''}<circle cx="${o.xy[0]}" cy="${o.xy[1]}" r="${r}" fill="${F[o.f][1]}" fill-opacity=".85" stroke="#fff" stroke-width="${1.5*sc}"/>`}).join('');
+const fr=[1,2,3,4].map(f=>{const os=O.filter(o=>o.f===f);const n=os.reduce((s,o)=>s+o.s.n,0),c=os.reduce((s,o)=>s+o.s.c,0);return `<div class="kv" style="border-top:8px solid ${F[f][1]}"><b>${os.length}</b><span style="color:var(--ink);font-weight:700;font-size:21px">${F[f][0]}</span><span>${n} ativos · ${pct(n?c/n:null)} de clientes</span></div>`}).join('');
+const nN=O.filter(o=>o.u==='N').length,nS=O.filter(o=>o.u==='S').length;
+add('Visão geral',20,`<div><div class="ey">Mineração · Pará e Sudeste · 2027</div><h1 class="t1">${O.length} oportunidades no Pará e no Sudeste, ${nowN} para atacar até janeiro<small>Quatro frentes de demanda, o mês certo para prospectar, os ativos de cada oportunidade e quanto deles a Cordeiro já atende.</small></h1></div>
+<div class="row grow"><div class="map" style="width:820px">${mapSVG(vb,820,pins)}<div class="lg">${[1,2,3,4].map(f=>`<span><i style="background:${F[f][1]}"></i>${F[f][0]}</span>`).join('')}<span><i style="background:transparent;border:3px solid var(--amb)"></i>Prospectar já</span></div></div>
+<div class="grow" style="display:flex;flex-direction:column;gap:18px"><div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[[O.length,'oportunidades em 4 frentes'],[nN+' / '+nS,'Norte / Sudeste'],[num(NA),'ativos (minas, plantas, barragens)'],[pct(NC/NA),'dos ativos já são clientes Cordeiro','g'],[O.filter(o=>o.hz==='A').length,'para faturar em jan–fev/27'],[nowN,'para prospectar até jan/27','hot']].map(k=>`<div class="kv ${k[2]||''}"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
+<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">${fr}</div></div></div>`)}
+
+/* 2. cronograma */
+{const cols=MES.map(m=>{const os=byM(m);const t=os.reduce((s,o)=>s+o.s.n,0);const now=m<='2027-02';
+return `<div class="col ${now?'now':''}"><h3>${ML[m]}<small>${now?'<b style="color:var(--amb)">faturar</b> · ':''}<b>${os.length}</b> oport. · <b>${t}</b> ativos</small></h3>
+${os.map(o=>`<div class="chip" style="--c:${F[o.f][1]}"><b>${esc(o.t)}</b><small>${UNs[o.u]} · prior. ${o.pr} · ${ligar(o)}</small><div class="m">${o.s.n} ativo${o.s.n>1?'s':''} · ${o.s.c?`<em>${pct(o.s.pc)} clientes</em>`:'<span class="no">conta nova</span>'}</div><div class="pb"><i style="width:${(o.s.pc||0)*100}%"></i></div></div>`).join('')}</div>`}).join('');
+add('Cronograma',30,`<div class="row" style="align-items:flex-end"><div><div class="ey">Cronograma 2027 · mês provável de faturamento</div><h1 class="t1">Quando faturar, mês a mês</h1></div><div class="lg" style="margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:900px;gap:8px 20px;font-size:17px;color:var(--mute)">${[1,2,3,4].map(f=>`<span><i style="background:${F[f][1]};border-radius:3px"></i>${F[f][0]}</span>`).join('')}<span><i style="background:var(--grn);border-radius:3px"></i>% dos ativos de clientes</span></div></div>
+<div class="tl many" style="grid-template-columns:repeat(${MES.length},minmax(0,1fr))">${cols}</div>`)}
+
+/* 3. cada mês: empresas + detalhe */
+function card(o){const s=o.s;
+return `<div class="card" style="--c:${F[o.f][1]}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${prP(o.pr)}<span class="tag" style="color:${F[o.f][1]}">${F[o.f][0]}</span><span class="tag" style="color:var(--ink)">${UNs[o.u]}</span>${o.cli?`<span class="tag" style="color:var(--grn)">${esc(o.cliT)}</span>`:'<span class="tag" style="color:var(--amb)">conta nova</span>'}</div>
+<h2>${esc(o.t)}</h2><div class="sub">${esc(o.sub)} · ${esc(o.uf)}</div>
+<dl><dt>Dono</dt><dd>${esc(o.dono)}</dd><dt>Contrata</dt><dd>${esc(o.quem)}</dd><dt>Situação</dt><dd>${esc(o.sit)}</dd><dt>Janela</dt><dd>${esc(o.jan)}</dd><dt>Prospectar</dt><dd>${ligar(o)} · faturar em ${ML[o.fm]}</dd></dl>
+<div class="tw"><div><b>${s.n}</b><span>ativo${s.n>1?'s':''}</span></div><div><b style="color:var(--grn)">${pct(s.pc)}</b><span>de clientes (${s.c})</span></div><div><b style="color:var(--amb)">${s.n-s.c}</b><span>de contas novas</span></div></div>
+<div class="act"><b>Ação sugerida</b>${esc(o.acao)}</div></div>`}
+function detail(o){const s=o.s;
+const vb=vbOf(s.a.map(a=>a[14]),70,440/600);
+const dots=sc=>s.a.map(a=>`<circle cx="${a[14][0]}" cy="${a[14][1]}" r="${10*sc}" fill="${a[8]==='SIM'?'#35c46f':F[o.f][1]}" fill-opacity=".95" stroke="#fff" stroke-width="${1.5*sc}"/>`).join('');
+const L=s.a.slice().sort((a,b)=>(a[13]||9)-(b[13]||9)||(b[12]||0)-(a[12]||0));
+const uf={};s.a.forEach(a=>{(uf[a[2]]=uf[a[2]]||{n:0,c:0});uf[a[2]].n++;if(a[8]==='SIM')uf[a[2]].c++});const UL=Object.entries(uf).sort((a,b)=>b[1].n-a[1].n);const umx=Math.max(...UL.map(x=>x[1].n),1);
+const pz={};s.a.forEach(a=>{const k=PZ.findIndex(p=>p[1](a[6]));pz[k]=(pz[k]||0)+1});
+const kp=[[s.n,'ativos'],[pct(s.pc),'dos ativos já são clientes','g'],[s.n-s.c,'ativos de contas novas'],[UNs[o.u],'unidade'],[ML[o.fm],'mês de faturar','hot']];
+const mid=`<div class="pan"><h3>Relação com a Cordeiro</h3><div class="split">${s.c?`<span style="width:${Math.max(s.pc*100,12)}%;background:var(--grn);color:#04210f">${pct(s.pc)}</span>`:''}${s.c<s.n?`<span style="flex:1;background:#2f6fe0">${pct(1-(s.pc||0))} novos</span>`:''}</div><div class="sl"><span>${s.c} ativo${s.c===1?'':'s'} de clientes</span><span>${s.n-s.c} de contas novas</span></div><p style="margin:8px 0 0;font-size:16px"><b style="color:var(--grn)">${esc(relL(s,o))}.</b> <span style="color:var(--mute)">${esc(o.rel)}</span></p></div>
+<div class="pan"><h3>Quando cada ativo precisa de guindaste</h3><div class="cbar">${Object.entries(pz).map(([k,v])=>`<span style="width:${v/s.n*100}%;background:${k>=0?PZ[k][2]:'#5d6a85'}"></span>`).join('')}</div><div class="cl">${Object.entries(pz).map(([k,v])=>`<span><i style="background:${k>=0?PZ[k][2]:'#5d6a85'}"></i>${k>=0?PZ[k][0]:'Sem prazo'}: <b>${v}</b></span>`).join('')}</div></div>
+<div class="pan grow" style="overflow:hidden"><h3>Por que agora</h3><p style="margin:0;font-size:18px">${esc(o.why)}</p></div>`;
+const rows=L.map(a=>`<tr><td><span class="od o${a[13]}">${a[13]}º</span></td><td><b>${esc(a[0])}</b><small>${esc(a[1])} · ${esc(a[3])} · ${esc(a[2])}${a[7]&&a[7]!=='—'?' · '+esc(a[7]):''}</small></td><td style="width:150px">${esc(a[4])}<small>${esc(a[5])}</small></td><td class="n" style="width:140px">${esc(bname(a[11]))}<small>${num(a[10])} km</small></td></tr>`).join('');
+return `<div class="dh"><div><div class="ey" style="color:${F[o.f][1]}">${UN[o.u]} · ${F[o.f][0]} · faturar em ${MF[o.fm]||ML[o.fm]}</div><h1 class="t1">${esc(o.t)}<small>${esc(o.sub)} · ${esc(o.mun)} · ${esc(o.uf)}</small></h1></div><div class="meta">${prP(o.pr)}<span>${ligar(o)}</span></div></div>
+<div class="kpis" style="grid-template-columns:repeat(${kp.length},minmax(0,1fr))">${kp.map(k=>`<div class="kv ${k[2]||''}" style="padding:12px 20px"><b style="font-size:46px">${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
+<div class="dgrid" style="grid-template-columns:440px minmax(0,.9fr) minmax(0,1.4fr)"><div class="map">${mapSVG(vb,440,dots)}<div class="lg"><span><i style="background:#35c46f"></i>Já cliente</span><span><i style="background:${F[o.f][1]}"></i>Conta nova</span><span><i style="background:#fff;border-radius:2px;transform:rotate(45deg)"></i>Base</span></div></div>
+<div class="mm" style="display:flex;flex-direction:column;gap:12px;min-height:0">${mid}</div>
+<div style="display:flex;flex-direction:column;gap:16px;min-height:0"><div class="pan grow" style="overflow:hidden" data-tot="${s.n}" data-u="ativos"><h3>Ativos por ordem de prospecção</h3><table><thead><tr><th>Ordem</th><th>Ativo</th><th>Fase · marco</th><th class="n">Base</th></tr></thead><tbody>${rows}</tbody></table><p class="more" style="margin:10px 0 0;font-size:16px;color:var(--mute)"></p></div>
+<div class="act"><b>Ação sugerida</b>${esc(o.acao)}</div></div></div>`}
+MES.forEach(m=>{const os=byM(m);const n=os.length;const t=os.reduce((s,o)=>s+o.s.n,0),tc=os.reduce((s,o)=>s+o.s.c,0);
+const pg=[];for(let i=0;i<n;i+=3)pg.push(os.slice(i,i+3));
+pg.forEach((L,k)=>add(ML[m],22,`<div class="row" style="align-items:flex-end"><div><div class="ey">${m<='2027-02'?'Faturar nos próximos 60 dias':'Prospectar 2 a 3 meses antes'}${pg.length>1?` · empresas ${k*3+1}–${k*3+L.length} de ${n}`:''}</div><h1 class="t1">${MF[m]} de 2027: ${n} oportunidade${n>1?'s':''}, ${t} ativo${t>1?'s':''}</h1></div><div style="margin-left:auto;font-size:22px;color:var(--mute);text-align:right"><b style="color:var(--grn);font-size:30px">${pct(t?tc/t:null)}</b> dos ativos de clientes<br><b style="color:var(--amb);font-size:30px">${t-tc}</b> ativos de contas novas</div></div>
+<div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))">${L.map(card).join('')}</div>`));
+os.forEach(o=>add(ML[m],18,detail(o)))});
+
+/* 4. frota Norte (item 5) */
+{const FR=[["SFU4E87","GT250 Sany SAC2500S",250,"Paradas Vale ferro · S11D"],["SGG0I78","GT250 Sany SAC2500S",250,"Paradas Vale ferro · Serra Norte"],["SFQ5H28","GT250 Sany SAC2500S",250,"Serra Sul +20 · apoio à montagem"],["SFV0A95","GT160 Sany 160T",160,"Salobo · CPF (apoio)"],["SFW1H68","GT110 Sany STC1100T6",110,"Paradas VBM · Salobo"],["SFW2E33","GT110 Sany STC1100T6",110,"Paradas VBM · Sossego"],["SBA2B61","GT100 Sany STC1000S",100,"Paradas Vale ferro · Serra Leste"],["SFU7B77","GT85 Zoomlion ZMC85",85,"Serra Sul +20 · auxiliar"],["SFY5J96","GT85 Zoomlion ZMC85",85,"Salobo · CPF auxiliar"],["SBG2F84","Guindauto GD48 Volks 27.260",48,"Paradas Vale (apoio)"],["SBG6D54","Guindauto GD48 Volks 27.260",48,"Paradas Vale (apoio)"],["SBK2G89","Guindauto GD45 Volks 26.280",45,"Salobo (apoio)"],["NFC3094","Empilhadeira EP16T Zoomlion",16,"Almoxarifado S11D"],["NFC3621","Empilhadeira EP16T Zoomlion",16,"Almoxarifado Salobo"],["NFC0063","Empilhadeira EP7T Baoli KBD70",7,"Base Parauapebas"],["SAO1F17","Cavalo DAF 6x4 74T",74,"Mobilização entre frentes"]];
+const DM=[["paradas_vale","Sim","2 GT250 + GT100 + 2 guindautos","Troca de componentes de britador, moinho e correia cabe em guindastes de 100 a 250 t. S11D, Serra Norte e Serra Leste ficam a até 65 km de Parauapebas."],["paradas_vbm","Sim","2 GT110 + guindauto","Salobo e Sossego ficam a até 100 km da base e as trocas de componentes cabem em 110 t. Onça Puma (~200 km) pede mobilização maior."],["s11d","Parcial","GT250 + GT85 no apoio","Montagem final do britador compacto e das novas linhas tem içamentos de 300 a 500 t. A frota livre cobre o apoio e as peças menores."],["salobo","Parcial","GT160 + GT85 + guindauto","Células de flotação e espessadores: a maior parte cabe até 250 t; as peças maiores pedem 400 a 500 t, fora da frota livre."],["paradas_norte_outros","Parcial","GT250 + cavalo, sob consulta","Barcarena fica a ~750 km e Juruti e Trombetas exigem logística fluvial. A capacidade atende; o custo de mobilização pesa."],["bacaba","Não","Nada alocado em janeiro","A implantação começa no 2º semestre de 2027. Planejar a frota para julho."]];
+const SC={'Sim':['#35c46f','Atende'],'Parcial':['#e5b000','Atende em parte'],'Não':['#f0505b','Não atende']};
+add('Frota Norte',30,`<div class="row" style="align-items:flex-end"><div><div class="ey">Item 5 · frota da Unidade Norte livre em janeiro/27</div><h1 class="t1">O que a frota da Norte atende em janeiro<small>16 equipamentos livres: 10 guindastes de 85 a 250 t, 3 guindautos, 3 empilhadeiras e 1 cavalo</small></h1></div>
+<div class="kpis" style="margin-left:auto;grid-template-columns:repeat(4,170px)">${[[16,'equipamentos livres'],['250 t','maior guindaste livre'],[2,'demandas atendidas por completo','g'],[0,'máquinas listadas para MG','r']].map(k=>`<div class="kv ${k[2]||''}" style="padding:12px 16px"><b style="font-size:44px${k[2]==='r'?';color:var(--red)':''}">${k[0]}</b><span style="font-size:16px">${k[1]}</span></div>`).join('')}</div></div>
+<div class="alert" style="background:#3a2e08;border-color:var(--amb)"><b style="color:var(--amb)">Sudeste sem frota listada:</b> a lista de janeiro é só da Unidade Norte. Para as oportunidades de Minas Gerais, falta saber que máquinas a base de MG terá livres. Paradas da Vale cabem na frota; montagens do S11D e do Salobo têm içamentos acima de 250 t.</div>
+<div class="row grow"><div class="dms grow" style="grid-template-rows:repeat(2,minmax(0,1fr))">${DM.map(d=>{const o=O.find(x=>x.id===d[0]);const c=SC[d[1]];return `<div class="dm" style="--c:${c[0]}"><h3>${esc(o?o.t:d[0])}<span>${c[1]}</span></h3><div class="fr">${esc(d[2])}</div><p style="-webkit-line-clamp:5">${esc(d[3])}</p></div>`}).join('')}</div>
+<div class="pan fit" style="width:560px;overflow:hidden" data-tot="${FR.length}" data-u="equipamentos"><h3>Equipamentos livres e alocação sugerida</h3><table class="cmp"><tbody>${FR.map(f=>`<tr><td class="n" style="font-weight:800">${f[2]} t</td><td><b>${esc(f[1])}</b></td><td style="color:var(--mute)">${esc(f[3])}</td></tr>`).join('')}</tbody></table><p class="more" style="margin:8px 0 0;font-size:16px;color:var(--mute)"></p></div></div>`)}
+
+/* 5. pipeline Mapa da Mina (item 6): 0x 1y 2uf 3emp 4proj 5mun 6estagio 7prazo 8dist 9base 10inv */
+{const P=D.pipe;const pzOf=t=>/Curto/.test(t)?0:/2027–2028/.test(t)?1:/2028–2029|Longo/.test(t)?2:-1;
+const PC=[['Curto prazo','2026–2027','#4f8dff',p=>pzOf(p[7])===0],['Médio prazo','2027–2029','#8fb3ef',p=>/Médio/.test(p[7])],['Longo prazo','2030 em diante','#9aa3b5',p=>/Longo/.test(p[7])],['Suspenso ou sem prazo','monitorar','#f0505b',p=>/suspenso|Sem prazo/.test(p[7])]];
+const ci=p=>PC.findIndex(c=>c[3](p));const pcol=p=>{const i=ci(p);return i<0?'#5d6a85':PC[i][2]};
+const empN=new Set(P.map(p=>p[3])).size;
+const ufs=[...new Set(P.map(p=>p[2]))].map(u=>[u,P.filter(p=>p[2]===u)]).sort((a,b)=>b[1].length-a[1].length);const umx=Math.max(...ufs.map(u=>u[1].length));
+add('Pipeline',30,`<div class="row" style="align-items:flex-end"><div><div class="ey">Item 6 · pipeline de projetos do Mapa da Mina no Pará e no Sudeste</div><h1 class="t1">Visão macro do pipeline por prazo<small><b class="sim">${P.filter(PC[0][3]).length}</b> projetos têm obra ou decisão prevista para 2026–2027</small></h1></div>
+<div class="kpis" style="margin-left:auto;grid-template-columns:repeat(4,190px)">${[[P.length,'projetos no Mapa da Mina'],[P.filter(PC[0][3]).length,'de curto prazo (2026–2027)','g'],[P.filter(p=>p[8]<=150).length,'a até 150 km de uma base'],[empN,'empresas']].map(k=>`<div class="kv ${k[2]||''}" style="padding:12px 16px"><b style="font-size:44px">${k[0]}</b><span style="font-size:16px">${k[1]}</span></div>`).join('')}</div></div>
+<div class="ages" style="grid-template-columns:repeat(4,minmax(0,1fr))">${PC.map(c=>{const x=P.filter(c[3]);const seg=DF.map(d=>[d,x.filter(p=>d[1](p[8])).length]);return `<div class="age" style="border-top-color:${c[2]}"><h3>${c[0]}</h3><div class="big">${x.length} <small>projetos · ${c[1]}</small></div><div class="seg">${seg.filter(s=>s[1]).map(s=>`<span style="width:${s[1]/(x.length||1)*100}%;background:${s[0][2]}"></span>`).join('')}</div><p>${seg.filter(s=>s[1]).map(s=>`${s[0][0]}: ${s[1]}`).join(' · ')}</p></div>`}).join('')}</div>
+<div class="pan grow"><h3>Projetos por UF e prazo</h3><div style="display:grid;grid-template-columns:60px 1fr 120px;gap:12px 16px;align-items:center;font-size:19px">${ufs.map(([u,L])=>`<b>${esc(u)}</b><div style="display:flex;height:30px;border-radius:8px;overflow:hidden;width:${L.length/umx*100}%">${PC.map(c=>{const k=L.filter(c[3]).length;return k?`<span style="flex:${k};background:${c[2]};color:#06183a;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center">${k}</span>`:''}).join('')}</div><span style="color:var(--mute)">${L.length} projetos</span>`).join('')}</div><div class="lg" style="display:flex;gap:22px;margin-top:14px;font-size:17px;color:var(--mute)">${PC.map(c=>`<span><i style="background:${c[2]};border-radius:3px"></i>${c[0]}</span>`).join('')}</div></div>`);
+
+const vb=vbOf(P.map(p=>[p[0],p[1]]).concat(D.bases.map(b=>[b[1],b[2]])),20,900/716);
+const dots=sc=>P.slice().sort((a,b)=>ci(b)-ci(a)).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${7*sc}" fill="${pcol(p)}" fill-opacity=".9" stroke="#06183a" stroke-width="${1*sc}"/>`).join('');
+const m={};P.forEach(p=>{const g=m[p[3]]||(m[p[3]]={g:p[3],n:0,c:0,uf:new Set(),b:p[9],d:[]});g.n++;if(pzOf(p[7])===0)g.c++;g.uf.add(p[2]);g.d.push(p[8])});
+const GL=Object.values(m).sort((a,b)=>b.c-a.c||b.n-a.n).slice(0,14);
+add('Pipeline',30,`<div><div class="ey">Item 6 · pipeline de projetos: onde estão e de quem são</div><h1 class="t1">Projetos de mineração por prazo e distância das bases</h1></div>
+<div class="row grow"><div class="map" style="width:900px">${mapSVG(vb,900,dots)}<div class="lg">${PC.map(c=>`<span><i style="background:${c[2]}"></i>${c[0]}</span>`).join('')}</div></div>
+<div class="pan grow" style="overflow:hidden"><h3>Empresas com mais projetos de curto prazo</h3><table><thead><tr><th>Empresa</th><th class="n">Projetos</th><th class="n">Curto prazo</th><th>UF</th><th>Base mais próxima</th></tr></thead><tbody>${GL.map(g=>`<tr><td><b>${esc(g.g)}</b></td><td class="n">${g.n}</td><td class="n"><b class="${g.c?'sim':''}">${g.c}</b></td><td>${esc([...g.uf].join('/'))}</td><td style="white-space:nowrap">${esc(bname(g.b))} <small style="display:inline">${num(Math.min(...g.d))} km</small></td></tr>`).join('')}</tbody></table></div></div>`)}
+
+/* motor */
+const main=$('slides');main.innerHTML=S.map((s,i)=>`<section class="slide" data-i="${i}">${s.html}</section>`).join('');
+const els=[...main.children];
+const trim=()=>els.forEach(s=>s.querySelectorAll('.pan.grow,.pan.fit').forEach(p=>{const tb=p.querySelector('tbody'),uf=p.querySelector('.ufb'),mo=p.querySelector('.more');const tot=+p.dataset.tot||0;
+const say=()=>{if(mo&&tb){const r=tot-tb.rows.length;mo.textContent=r>0?`e mais ${r} ${r===1?p.dataset.u.replace(/s$/,''):p.dataset.u}`:''}};say();
+while(p.scrollHeight>p.clientHeight+2){if(tb&&tb.rows.length>1)tb.deleteRow(-1);else if(uf&&uf.children.length>3)for(let j=0;j<3;j++)uf.lastElementChild.remove();else{if(uf)p.style.display='none';break}say()}}));
+trim();if(document.fonts)document.fonts.ready.then(trim);
+const secs=[...new Set(S.map(s=>s.sec))];
+$('nav').innerHTML=secs.map(s=>`<button data-s="${esc(s)}">${esc(s)}</button>`).join('');
+const navB=[...$('nav').children];navB.forEach(b=>b.onclick=()=>go(S.findIndex(s=>s.sec===b.dataset.s)));
+let cur=-1,tmr=null,paused=false,t0=0;
+function go(i){cur=(i+S.length)%S.length;els.forEach((e,k)=>e.classList.toggle('on',k===cur));const s=S[cur];navB.forEach(b=>b.classList.toggle('on',b.dataset.s===s.sec));$('sect').textContent=s.sec;$('cnt').textContent=`${cur+1} / ${S.length}`;t0=performance.now();clearTimeout(tmr);if(!paused)tmr=setTimeout(()=>go(cur+1),s.dur*1000)}
+function tick(){const s=S[cur];if(s&&!paused)$('bar').style.width=Math.min(100,(performance.now()-t0)/(s.dur*10))+'%';requestAnimationFrame(tick)}
+function pause(v){paused=v;$('pp').textContent=v?'Continuar':'Pausar';if(v)clearTimeout(tmr);else go(cur)}
+$('pp').onclick=()=>pause(!paused);
+$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);else if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);else if(e.key===' '){e.preventDefault();pause(!paused)}else if(e.key==='f'||e.key==='F')$('fs').click()});
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener('resize',fit);fit();
+function clock(){const d=new Date();$('clock').innerHTML=`${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}<small>${d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'})}</small>`}
+clock();setInterval(clock,15000);
+go(0);tick();
+}
+</script>
+</body>
+</html>

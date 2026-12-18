@@ -548,6 +548,7 @@ html(ui.header(stats))
 c_tv, c_src, c_wind, c_admin = st.columns([3, 2, 3, 2], vertical_alignment="center")
 c_tv.page_link("pages/tv.py", label="Abrir Modo TV (carrossel: notícias Quente e Morna)", icon="📺")
 c_wind.page_link("pages/wind.py", label="Painel TV Wind Nordeste (oportunidades 2027)", icon="🌬️")
+c_wind.page_link("pages/mineracao.py", label="Painel TV Mineração Norte e Sudeste (2027)", icon="⛏️")
 if c_src.button("🔍 Fontes de dados", key="open_sources", width="stretch"):
     sources_dialog()
 with c_admin:

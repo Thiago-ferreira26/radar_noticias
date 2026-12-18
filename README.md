@@ -337,6 +337,22 @@ sociais das SPEs, e para com erro se sobrar algum. Para atualizar com uma versã
 .venv\Scripts\python.exe scripts\atualizar_wind_tv.py "caminho\Relatorio_Wind_Nordeste-V4.html"
 ```
 
+### Painel TV Mineração Norte e Sudeste (`/mineracao`)
+
+Mesmo formato do Painel Wind, a partir do relatório de mineração: visão geral, cronograma de 2027
+(30 s), empresas de cada mês e detalhe de cada oportunidade (ativos, % de clientes Cordeiro, ordem de
+prospecção), frota da Unidade Norte em janeiro e pipeline do Mapa da Mina por prazo (20 s por slide).
+Link no topo do Radar, rota `/mineracao`, e app próprio no Cloud com **Main file path `mineracao_tv.py`**
+(sem Secrets). Os dados ficam em `radar/mineracao_dados.json`, sem o faturamento do Protheus; os
+investimentos dos projetos (notícias e Mapa da Mina) são públicos e ficam. Para atualizar:
+
+```bash
+.venv\Scripts\python.exe scripts\atualizar_mineracao_tv.py "caminho\Relatorio_Mineracao_Norte_Sudeste-V5.html"
+```
+
+Com `--completo "caminho\Painel_TV_Mineracao_Norte_Sudeste.html"`, grava também uma cópia local do
+painel com os textos originais de relação com a Cordeiro, fora do repositório.
+
 ### Imagens das notícias
 
 Em cada coleta, cada notícia nova recebe até 2 imagens, salvas em `static/imagens/` e registradas
